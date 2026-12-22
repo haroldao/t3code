@@ -33,6 +33,7 @@ import {
   type SidebarSection,
   resolveSidebarDropVerb,
   groupSidebarThreadsByProject,
+  sidebarFolderTree,
   threadGroupDestinations,
   withoutRemovedCheckout,
 } from "./Sidebar.logic";
@@ -1068,6 +1069,84 @@ describe("groupSidebarThreadsByProject", () => {
       { projectKey: "t3code", threads: ["a", "b"] },
       { projectKey: "fleet", threads: [] },
     ]);
+  });
+});
+
+describe("sidebarFolderTree", () => {
+  const local = localEnvironmentId;
+  const remote = EnvironmentId.make("remote");
+  const task = (id: string, parent?: string, environmentId = local) => ({
+    environmentId,
+    id: ThreadId.make(id),
+    delegatedFrom: parent
+      ? { environmentId: local, threadId: ThreadId.make(parent), title: parent }
+      : null,
+  });
+
+  it("keeps a delegated route reachable through collapsed parents and counts whole previews", () => {
+    const parent = task("parent");
+    const child = task("child", "parent");
+    const grandchild = task("parent", "child", remote);
+    const sibling = task("sibling", "parent");
+    const other = task("other");
+    const tree = sidebarFolderTree(
+      [other, grandchild, child, sibling, parent],
+      `${remote}:parent`,
+      new Set([`${local}:parent`]),
+    );
+    expect(tree.roots).toEqual([other, parent]);
+    const preview = tree.list(tree.roots, 1, false);
+    expect(preview.threads).toEqual([other, parent, child, grandchild]);
+    expect(preview.rows.get(`${remote}:parent`)).toMatchObject({
+      depth: 2,
+      parentKey: `${local}:child`,
+    });
+    expect(tree.list(tree.roots, 0, false).threads).toEqual([grandchild]);
+    const unselected = sidebarFolderTree([other, child, sibling, parent], null, new Set());
+    expect(unselected.list(unselected.roots, 1, false).hiddenThreads).toEqual([
+      parent,
+      child,
+      sibling,
+    ]);
+    expect(unselected.list(unselected.roots, 1, true).threads).toEqual([
+      other,
+      parent,
+      child,
+      sibling,
+    ]);
+  });
+
+  it("attaches local descendants only to a listed family", () => {
+    const parent = task("parent");
+    const localChild = (id: string, parentId: string) => ({
+      ...task(id),
+      lineage: {
+        parentThreadId: ThreadId.make(parentId),
+        relationshipToParent: "subagent" as const,
+        rootThreadId: parent.id,
+      },
+    });
+    const child = localChild("child", "parent");
+    const nested = localChild("nested", "child");
+    const tree = sidebarFolderTree([parent], null, new Set(), [
+      nested,
+      localChild("orphan", "archived"),
+      child,
+    ]);
+    expect(tree.list(tree.roots, 1, false).threads).toEqual([parent, child, nested]);
+    const closed = sidebarFolderTree([parent], null, new Set([`${local}:parent`]), [child]);
+    expect(closed.list(closed.roots, 1, false).threads).toEqual([parent]);
+  });
+
+  it("lists each reachable task once for missing or circular parents", () => {
+    const threads = [task("a", "b"), task("b", "a"), task("c", "missing"), task("d", "d")];
+    const tree = sidebarFolderTree(threads, `${local}:a`, new Set());
+    expect(
+      tree
+        .list(tree.roots, 6, false)
+        .threads.map((thread) => thread.id)
+        .sort(),
+    ).toEqual(["a", "b", "c", "d"]);
   });
 });
 

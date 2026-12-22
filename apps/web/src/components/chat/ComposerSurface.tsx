@@ -18,6 +18,7 @@ function Shell({
         "[html[data-theme-id]_&]:[--chat-composer-glass-surface:var(--app-theme-surface-raised)] [html[data-theme-id]_&]:[--chat-composer-outline:var(--app-theme-toolbar-border)]",
         "dark:[html[data-theme-id]:not([data-theme-id=t3-chat])_&]:[--chat-composer-highlight:color-mix(in_srgb,var(--app-theme-input)_12%,transparent)] dark:[html[data-theme-id]:not([data-theme-id=t3-chat])_&]:[--chat-composer-outline:color-mix(in_srgb,var(--app-theme-input)_30%,var(--background))]",
         "dark:[html[data-theme-id=t3-chat]_&]:[--chat-composer-highlight:color-mix(in_srgb,#432d48_12%,transparent)] dark:[html[data-theme-id=t3-chat]_&]:[--chat-composer-outline:#241e28]",
+        "[--chat-composer-footer:color-mix(in_srgb,var(--chat-composer-glass-surface)_65%,var(--background))]",
         "before:pointer-events-none before:absolute before:inset-0 before:z-0 before:rounded-2xl before:bg-(--chat-composer-glass-surface)/(--glass-opacity) before:glass-backdrop",
         "not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:bg-(--chat-composer-glass-surface)",
         "has-data-[composer-banner-surface=attached]:before:hidden",
@@ -49,7 +50,7 @@ function Host({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-export function composerMainSurfaceClassName(className?: string) {
+export function composerMainSurfaceClassName(className?: string, attachedFooter = false) {
   return cn(
     "group relative z-10 rounded-2xl p-px",
     outlineClasses,
@@ -58,17 +59,24 @@ export function composerMainSurfaceClassName(className?: string) {
     "group-has-data-[composer-banner-surface=attached]/composer-surface:shadow-composer dark:group-has-data-[composer-banner-surface=attached]/composer-surface:shadow-none",
     "not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:group-has-data-[composer-banner-surface=attached]/composer-surface:bg-(--chat-composer-glass-surface)",
     "group-has-data-[composer-banner-surface=attached]/composer-surface:**:data-[chat-composer-mobile-collapsed=true]:min-h-[calc(1rem+1px)]",
+    attachedFooter &&
+      "bg-(--chat-composer-glass-surface) shadow-composer after:block dark:shadow-none",
     className,
   );
 }
 
 /** A row under the card (environment, worktree, branch); page-coloured glass hides the timeline scrolling behind it. */
-function ContextStrip({ className, ...props }: ComponentProps<"div">) {
+function ContextStrip({
+  inline,
+  className,
+  ...props
+}: ComponentProps<"div"> & { inline?: boolean }) {
   return (
     <div
       data-slot="composer-context-strip"
       className={cn(
-        "group/composer-context surface-glass relative flex w-full items-center gap-2 overflow-x-clip px-2 pt-2 text-muted-foreground",
+        "group/composer-context relative flex w-full items-center gap-2 overflow-x-clip text-muted-foreground",
+        inline ? "min-w-0 flex-1" : "surface-glass px-2 pt-2",
         className,
       )}
       {...props}
