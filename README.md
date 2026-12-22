@@ -23,17 +23,41 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ## What's new in this fork
 
-**Nested chats.** Expand a conversation in the project sidebar to see the work it delegated. Open any sub-chat to review its progress, or collapse the group to make room for other threads.
-
-![A checkout review with three sub-chats for keyboard navigation, payment retries, and order confirmation](./.github/readme/nested-chats.png)
-
-**Desktop composer.** The input grows as you type. Attach files, dictate, or send from the prompt row. The workspace, branch, model, and permissions stay just below it.
-
-![A two-line draft above the checkout, branch, model, and permission controls](./.github/readme/composer.png)
-
-**Panel tabs.** The active tab fades in as you switch between Files and Browser. When you maximize the panel, the first tab stays clear of the sidebar button.
-
-![The Browser tab selected beside Files, with the address bar below](./.github/readme/panel-tabs.png)
+<table>
+  <thead>
+    <tr>
+      <th width="50%">Before</th>
+      <th width="50%">After</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="2"><strong>Project sidebar</strong> · Expand a conversation to open its sub-chats.</td>
+    </tr>
+    <tr>
+      <td><a href="./.github/readme/sidebar-before.png"><img src="./.github/readme/sidebar-before.png" alt="The checkout review appears as a single row in the Storefront project" /></a></td>
+      <td><a href="./.github/readme/sidebar-after.png"><img src="./.github/readme/sidebar-after.png" alt="Three agent tasks appear under the expanded checkout review" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Desktop composer</strong> · Attach, dictate, and send beside the prompt. The branch, model, and permissions stay visible below.</td>
+    </tr>
+    <tr>
+      <td><a href="./.github/readme/composer-before.png"><img src="./.github/readme/composer-before.png" alt="A two-line draft with attachment, model, voice, and send controls along the bottom" /></a></td>
+      <td><a href="./.github/readme/composer.png"><img src="./.github/readme/composer.png" alt="The same draft with actions beside the text and a separate row for workspace and model settings" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Panel tabs</strong> · On narrow screens, the first tab now sits beside the sidebar button.</td>
+    </tr>
+    <tr>
+      <td><a href="./.github/readme/panel-tabs-before.png"><img src="./.github/readme/panel-tabs-before.png" alt="The sidebar button overlaps the Files icon in the maximized panel" /></a></td>
+      <td><a href="./.github/readme/panel-tabs.png"><img src="./.github/readme/panel-tabs.png" alt="The Files and Browser tabs sit to the right of the sidebar button" /></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="./.github/readme/desktop-before.png">View original desktop</a></td>
+      <td align="center"><a href="./.github/readme/nested-chats.png">View updated desktop</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Try the layout
 
