@@ -48,6 +48,7 @@ import {
   ArrowRightLeftIcon,
   BotIcon,
   CheckIcon,
+  ChevronDownIcon,
   CircleAlertIcon,
   CircleCheckIcon,
   CircleDashedIcon,
@@ -68,6 +69,7 @@ import {
   Fragment,
   useRef,
   useState,
+  useEffect,
   useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -86,7 +88,8 @@ import { useThreadSelectionStore } from "../../threadSelectionStore";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { vcsEnvironment, vcsBranchRevalidation } from "../../state/vcs";
 import { useEnvironmentQuery } from "../../state/query";
-import { threadEnvironment } from "../../state/threads";
+import { threadEnvironment, threadFamilies } from "../../state/threads";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
 import {
   readEnvironmentScope,
   useEnvironmentScope,
@@ -882,6 +885,9 @@ type SidebarThreadRowProps = {
   // "folder-multiline" adds the card's top and bottom line items under it.
   // "outline" is a row under a thread group.
   variant: "card" | "slim" | "folder" | "folder-multiline" | "outline";
+  delegationDepth?: number | undefined;
+  delegationExpanded?: boolean | undefined;
+  onToggleDelegation?: ((key: string) => void) | undefined;
   /** Outline rows: the last row ends the group's connector line. */
   lastInGroup?: boolean | undefined;
   /** The heading of this row's group is being dragged, and the row moves with it. */
@@ -1046,6 +1052,17 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   } = props;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const threadKey = scopedThreadKey(threadRef);
+  // The initial snapshot omits idle subagents. Keep a loaded family while its
+  // parent remains in the folder, so switching chats does not remove siblings.
+  const showFamily =
+    !props.preview &&
+    (variant === "folder" || variant === "folder-multiline") &&
+    thread.lineage.relationshipToParent !== "subagent" &&
+    (props.isRouteThread || props.delegationExpanded !== undefined);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- leases the visible conversation from the thread family registry
+  useEffect(() => {
+    if (showFamily) return threadFamilies.mount(appAtomRegistry, thread.environmentId, thread.id);
+  }, [showFamily, thread.environmentId, thread.id]);
   const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const canTriageThread = !useEnvironmentScopeDenied(
     thread.environmentId,
@@ -1874,6 +1891,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
 
   if (variant !== "card") {
     const outline = variant === "outline";
+    const depth = Math.min(props.delegationDepth ?? 0, 5);
+    const connected = outline || depth > 0;
+    const branchInset = depth * 1.25;
     const multiline = variant === "folder-multiline" || outline;
     const inFolder = variant === "folder" || multiline;
     // content-visibility clips a box's contents to that box, and an outline row's connector crosses
@@ -1903,14 +1923,19 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         data-sidebar-section={props.section}
         {...sortableRootProps}
         {...(fileDropHandlers ?? {})}
+        style={
+          depth > 0
+            ? { ...sortableRootProps.style, paddingInlineStart: `${branchInset + 0.75}rem` }
+            : sortableRootProps.style
+        }
         className={cn(
           "list-none",
-          !outline && skipOffscreenClassName,
+          !connected && skipOffscreenClassName,
           sortable?.isDragging && "relative z-20",
           props.followsGroupDrag && "z-20 bg-sidebar",
           // A dragged row sits at the depth the drop gives it.
           (props.dragInGroup ?? outline) && "ps-5",
-          outline && "relative",
+          (connected || props.onToggleDelegation) && "relative",
           // A thread dragged on its own can land in another group, so it drops its tint.
           outline &&
             props.groupTint &&
@@ -1922,18 +1947,44 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             ),
         )}
       >
-        {outline && props.dragInGroup !== false ? (
+        {props.onToggleDelegation ? (
+          <button
+            type="button"
+            data-sidebar-action-for={threadKey}
+            data-sidebar-disclosure=""
+            aria-label={
+              props.delegationExpanded
+                ? gt`Collapse ${{ label: thread.title }}`
+                : gt`Expand ${{ label: thread.title }}`
+            }
+            aria-expanded={props.delegationExpanded}
+            className="absolute start-0 top-1.5 z-10 flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            style={depth > 0 ? { insetInlineStart: `${branchInset + 0.625}rem` } : undefined}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => props.onToggleDelegation?.(threadKey)}
+          >
+            <ChevronDownIcon
+              aria-hidden
+              className={cn(
+                "size-3.5 motion-safe:transition-transform motion-safe:duration-150",
+                !props.delegationExpanded && "-rotate-90",
+              )}
+            />
+          </button>
+        ) : null}
+        {connected && props.dragInGroup !== false ? (
           // One opacity group: the rail and the branch share pixels where they meet, and two
           // translucent lines add up there. It ends at the row surface.
           <span
             aria-hidden
+            style={depth > 0 ? { insetInlineStart: `${branchInset - 0.5}rem` } : undefined}
             className={cn(
               "pointer-events-none absolute start-3 -top-px bottom-0 w-2",
               "text-sidebar-foreground",
               props.activeGroup ? "opacity-40" : "opacity-20",
             )}
           >
-            {props.lastInGroup ? null : (
+            {depth > 0 || props.lastInGroup ? null : (
               <span className="absolute inset-y-0 start-0 border-s border-current" />
             )}
             {/* Meets the middle of the title line at any interface font size. */}
@@ -1962,12 +2013,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               aria-busy={isRegeneratingTitle || undefined}
               className={cn(
                 rowSurfaceClassName,
-                outline && skipOffscreenClassName,
+                connected && skipOffscreenClassName,
                 multiline
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : "flex h-9 items-center gap-2.5 px-2.5",
                 // Lines titles up with the folder name, past its chevron and icon.
-                outline ? "ps-3" : inFolder && "ps-9",
+                outline ? "ps-3" : depth > 0 ? "ps-6" : inFolder && "ps-9",
               )}
               onClick={handleClick}
               onPointerEnter={intentPrefetch.onPointerEnter}
@@ -2013,6 +2064,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}
+            {variant === "folder" && shows("agents") ? providerIcon : null}
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
                 <T>Regenerating title</T>
@@ -2025,6 +2077,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 className={cn(
                   "relative flex h-6 shrink-0 items-center justify-end",
                   outline ? "-ml-2.5 *:not-empty:ml-2.5" : "ml-auto min-w-8",
+                  variant === "folder" && shows("agents") && "ml-0",
                   props.sweepAction !== null && "hidden",
                   jumpHintLabel && JUMP_HINT_SLOT_CLASS_NAME,
                 )}

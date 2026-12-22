@@ -17,17 +17,39 @@
   <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
 </p>
 
+T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
+
+It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
+
+## What's new in this fork
+
+**Nested chats.** Expand a conversation in the project sidebar to see the work it delegated. Open any sub-chat to review its progress, or collapse the group to make room for other threads.
+
+![A checkout review with three sub-chats for keyboard navigation, payment retries, and order confirmation](./.github/readme/nested-chats.png)
+
+**Desktop composer.** The input grows as you type. Attach files, dictate, or send from the prompt row. The workspace, branch, model, and permissions stay just below it.
+
+![A two-line draft above the checkout, branch, model, and permission controls](./.github/readme/composer.png)
+
+**Panel tabs.** The active tab fades in as you switch between Files and Browser. When you maximize the panel, the first tab stays clear of the sidebar button.
+
+![The Browser tab selected beside Files, with the address bar below](./.github/readme/panel-tabs.png)
+
+### Try the layout
+
+1. [Build this fork as a custom frontend](./docs/user/custom-frontends.md#run-your-own-fork) for T3 Code v0.1.17.
+2. Save any unsent work. In the desktop app, open **View → Use Custom Frontend…**, select your `apps/web/dist` folder, and choose **Trust and Use** if you trust the build.
+3. In **Settings → Labs**, enable **Boring sidebar (group by project)**. Leave **Two-line folder rows** off for the compact rows shown above.
+
+The screenshots use sample conversations and a custom dark theme. The layout keeps your current theme and icons. To switch back, choose **View → Restore Bundled Frontend**.
+
+## What you get
+
 <p align="center">
   <a href="https://t3.codes">
     <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
   </a>
 </p>
-
-T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
-
-It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
-
-## What you get
 
 - **Your subscriptions.** T3 Code does not resell tokens. It drives the agents you are already signed in to.
 - **Every agent in one place.** Change models in the middle of a thread. Let Claude hand a task to Codex.

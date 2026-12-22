@@ -2973,3 +2973,31 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* The sortable tab owns the drag transform. Animate only its title. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-right-panel-tab-list] [data-active-tab="true"] button[aria-pressed] > .truncate {
+    animation: panel-tab-title-in 140ms ease-out;
+  }
+}
+
+@keyframes panel-tab-title-in {
+  from {
+    opacity: 0.65;
+    translate: 0 1px;
+  }
+}
+
+.group\/sidebar-status-slot > span,
+.group\/sidebar-row .transition-opacity,
+.group-hover\/assistant\:opacity-100.transition-opacity {
+  transition: opacity 140ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group\/sidebar-status-slot > span,
+  .group\/sidebar-row .transition-opacity,
+  .group-hover\/assistant\:opacity-100.transition-opacity {
+    transition-duration: 0s;
+  }
+}

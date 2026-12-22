@@ -1208,6 +1208,121 @@ export function groupSidebarThreadsByProject<
   return folders.filter((folder) => folder.threads.length > 0 || keepEmpty(folder.group));
 }
 
+type FolderThread = Pick<SidebarThreadSummary, "id" | "environmentId" | "delegatedFrom">;
+
+export function isFolderSubagent(thread: Pick<SidebarThreadSummary, "lineage" | "archivedAt">) {
+  return (
+    thread.archivedAt === null &&
+    thread.lineage.relationshipToParent === "subagent" &&
+    !thread.lineage.sideChat &&
+    !thread.lineage.workflowStep &&
+    thread.lineage.parentThreadId !== null
+  );
+}
+
+export interface SidebarFolderRow {
+  readonly parentKey: string | null;
+  readonly depth: number;
+  readonly last: boolean;
+  readonly expanded: boolean | undefined;
+}
+
+export function sidebarFolderTree<T extends FolderThread>(
+  threads: readonly T[],
+  routeKey: string | null,
+  collapsedKeys: ReadonlySet<string>,
+  localChildren: readonly (T & Pick<SidebarThreadSummary, "lineage">)[] = [],
+) {
+  const keyOf = (thread: T) => scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
+  const byKey = new Map(threads.map((thread) => [keyOf(thread), thread]));
+  const parents = new Map<string, string>();
+  for (const [key, thread] of byKey) {
+    if (!thread.delegatedFrom) continue;
+    const parent = scopedThreadKey(thread.delegatedFrom);
+    if (byKey.has(parent)) parents.set(key, parent);
+  }
+
+  // The main list deliberately omits local subagents. Attach only descendants
+  // of these active roots, never surface a hidden or archived family's orphans.
+  const listed = new Set(byKey.keys());
+  for (const child of localChildren) {
+    const parentId = child.lineage.parentThreadId;
+    if (parentId === null) continue;
+    const key = keyOf(child);
+    byKey.set(key, child);
+    parents.set(key, scopedThreadKey(scopeThreadRef(child.environmentId, parentId)));
+  }
+
+  // Break one edge per cycle so every loaded task still has a reachable root.
+  const checked = new Set<string>();
+  for (const key of parents.keys()) {
+    if (checked.has(key)) continue;
+    const path = new Set<string>();
+    let current: string | undefined = key;
+    while (current !== undefined && !checked.has(current)) {
+      if (path.has(current)) {
+        parents.delete(current);
+        break;
+      }
+      path.add(current);
+      current = parents.get(current);
+    }
+    for (const visited of path) checked.add(visited);
+  }
+
+  const children = new Map<string, T[]>();
+  const roots: T[] = [];
+  for (const [key, thread] of byKey) {
+    const parent = parents.get(key);
+    if (parent === undefined) {
+      if (listed.has(key)) roots.push(thread);
+    } else {
+      const siblings = children.get(parent) ?? [];
+      siblings.push(thread);
+      children.set(parent, siblings);
+    }
+  }
+
+  const routePath = new Set<string>();
+  for (let key = routeKey; key !== null; key = parents.get(key) ?? null) routePath.add(key);
+  function list(rootsInFolder: readonly T[], previewCount: number, showAll: boolean) {
+    const rows = new Map<string, SidebarFolderRow>();
+    const visible: T[] = [];
+    const hiddenThreads: T[] = [];
+    let canShowLess = false;
+    function append(thread: T, depth: number, last: boolean, hidden: boolean) {
+      const key = keyOf(thread);
+      const tasks = children.get(key);
+      const expanded = tasks ? !collapsedKeys.has(key) : undefined;
+      if (previewCount === 0) {
+        // A closed project keeps just the open thread, with the folder as its keyboard parent.
+        if (key === routeKey) visible.push(thread);
+        else hiddenThreads.push(thread);
+      } else if (hidden) {
+        hiddenThreads.push(thread);
+      } else {
+        visible.push(thread);
+        if (depth > 0 || tasks) {
+          rows.set(key, { parentKey: parents.get(key) ?? null, depth, last, expanded });
+        }
+      }
+      if (!tasks) return;
+      for (const task of tasks) {
+        if (previewCount > 0 && !expanded && !routePath.has(keyOf(task))) continue;
+        append(task, depth + 1, !expanded || task === tasks.at(-1), hidden);
+      }
+    }
+    for (const [index, root] of rootsInFolder.entries()) {
+      // Preview whole conversations. A selected child keeps its path through a folded branch.
+      const overflow = index >= previewCount && !routePath.has(keyOf(root));
+      if (showAll && overflow) canShowLess = true;
+      append(root, 0, true, overflow && !showAll);
+    }
+    return { threads: visible, rows, hiddenThreads, canShowLess };
+  }
+  return { roots, list };
+}
+
 export type SidebarTopStatusKind =
   | "approval"
   | "done"
