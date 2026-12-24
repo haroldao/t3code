@@ -61,11 +61,59 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ### Try the layout
 
-1. [Build this fork as a custom frontend](./docs/user/custom-frontends.md#run-your-own-fork) for T3 Code v0.1.17.
-2. Save any unsent work. In the desktop app, open **View → Use Custom Frontend…**, select your `apps/web/dist` folder, and choose **Trust and Use** if you trust the build.
-3. In **Settings → Labs**, enable **Boring sidebar (group by project)**. Leave **Two-line folder rows** off for the compact rows shown above.
+The [desktop app](#desktop-app) can load this layout from a standalone folder. Once it works, you can remove the source checkout. The screenshots use sample conversations and a custom dark theme. The layout keeps your current theme and icons.
 
-The screenshots use sample conversations and a custom dark theme. The layout keeps your current theme and icons. To switch back, choose **View → Restore Bundled Frontend**.
+#### 1. Build the frontend
+
+Install Git and [Vite+](./docs/operations/00_development.md#first-checkout). On macOS or Linux, start in the directory where you want to keep the source.
+
+```sh
+git clone --filter=blob:none https://github.com/haroldao/t3code.git t3code-layout
+cd t3code-layout
+```
+
+Check **About T3 Code** before building. For **v0.1.17**, run `git switch --detach 33916a63715aa16cf3200d2c2f6131f36f26ce45` to reproduce the [tested layout](https://github.com/haroldao/t3code/commit/33916a63715aa16cf3200d2c2f6131f36f26ce45). For other versions, [check compatibility](./docs/user/custom-frontends.md#keep-your-fork-up-to-date) before using the latest code.
+
+```sh
+vp i
+(cd apps/web && vp build)
+```
+
+#### 2. Install a standalone copy
+
+From the checkout root, copy the entire build, including hidden files. The commands print the full path only after the copy matches the build. If the destination already exists, choose a fresh folder name in the first line.
+
+```sh
+target="$HOME/.t3/custom-frontend"
+test -f apps/web/dist/index.html &&
+  mkdir -p "$HOME/.t3" &&
+  mkdir "$target" &&
+  cp -R apps/web/dist/. "$target/" &&
+  diff -qr apps/web/dist "$target" &&
+  printf '%s\n' "$target"
+```
+
+1. Save unsent work. In T3 Code, open **View → Use Custom Frontend…** and paste the printed path.
+2. Choose **Trust and Use** only if you trust the build. It runs with the desktop app’s permissions and can access your conversations and run commands.
+3. After the window reloads, enable **Settings → Labs → Boring sidebar (group by project)**. Leave **Two-line folder rows** off for compact rows. Open a conversation with subagents to see its nested chats.
+
+#### 3. Free up disk space (optional)
+
+Move the `t3code-layout` checkout aside, then reopen T3 Code. Check that the new composer still appears and that **View → Use Custom Frontend…** shows the standalone path. If you have saved any local work elsewhere, you can now delete the checkout. **Keep the standalone folder** and leave `~/.t3/userdata` alone.
+
+#### 4. Customize, update, or switch back
+
+Edit the source files below. The generated files in `assets/` get new names when you rebuild.
+
+| Area                      | Source                                                                                                                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nested chats              | [Thread grouping](./apps/web/src/components/Sidebar.logic.ts), [sidebar](./apps/web/src/components/Sidebar.tsx), [thread rows](./apps/web/src/components/sidebar/SidebarThreadRow.tsx)   |
+| Bottom input              | [Composer](./apps/web/src/components/chat/ChatComposer.tsx), [surface](./apps/web/src/components/chat/ComposerSurface.tsx), [workspace controls](./apps/web/src/components/ChatView.tsx) |
+| Panel tabs and animations | [Tabs](./apps/web/src/components/RightPanelTabs.tsx), [styles](./apps/web/src/index.css)                                                                                                 |
+
+To customize a pinned revision, create a branch with `git switch -c my-layout` before editing. To get the latest fork in a clean checkout, run `git switch main` and `git pull --ff-only`. If you removed the checkout, clone it again. Check desktop compatibility, repeat the build, and install to a fresh folder. Keep the previous build until you verify the new one.
+
+To roll back, select the previous folder in **View → Use Custom Frontend…**. To return to the stock interface, choose **View → Restore Bundled Frontend**.
 
 ## What you get
 
