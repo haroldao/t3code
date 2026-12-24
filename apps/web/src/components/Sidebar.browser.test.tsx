@@ -1766,3 +1766,70 @@ describe("sidebar thread project name", () => {
       .toBeInTheDocument();
   });
 });
+
+it("filters project folders by live status and keeps keyboard navigation in the selected list", async () => {
+  await using _viewport = await useDesktopViewport();
+  using stack = new DisposableStack();
+  const previous = getClientSettings();
+  stack.defer(() => __setClientSettingsForTests(previous));
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: true });
+  const proj = project("Storefront");
+  vi.mocked(useProjects).mockReturnValue([proj]);
+  vi.mocked(useQuietThreadShells).mockReturnValue([
+    threadShell(proj.id, 0),
+    { ...threadShell(proj.id, 1), remoteWorking: true },
+    {
+      ...threadShell(proj.id, 5),
+      lineage: {
+        parentThreadId: ThreadId.make("thread-1"),
+        relationshipToParent: "subagent",
+        rootThreadId: ThreadId.make("thread-1"),
+      },
+    },
+    {
+      ...threadShell(proj.id, 2),
+      snoozedAt: "2026-01-01T00:00:00.000Z",
+      snoozedUntil: "2099-01-01T00:00:00.000Z",
+    },
+    {
+      ...threadShell(proj.id, 3),
+      settledOverride: "settled",
+      settledAt: "2026-01-01T00:00:00.000Z",
+    },
+    { ...threadShell(proj.id, 4), pinnedAt: "2026-01-01T00:00:00.000Z" },
+  ]);
+  vi.mocked(useServerConfigEnvironmentIds).mockReturnValue(new Set([proj.environmentId]));
+  vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+  vi.mocked(useHandleNewThread).mockReturnValue({
+    activeDraftThread: null,
+    activeThread: null,
+    defaultProjectRef: { environmentId: proj.environmentId, projectId: proj.id },
+    defaultProjectFallbackReady: true,
+    handleNewThread: vi.fn().mockResolvedValue(null),
+    routeDraftId: null,
+    routeThreadRef: null,
+  });
+  await using screen = await render(
+    <SidebarProvider>
+      <div className="flex w-80 min-w-0 flex-col overflow-hidden">
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </div>
+    </SidebarProvider>,
+  );
+  const filter = (name: string) => screen.getByRole("radio", { name });
+  const rows = () =>
+    Array.from(screen.container.querySelectorAll("[data-thread-item]"), (el) =>
+      el.getAttribute("data-thread-item")?.split(":").at(-1),
+    );
+  await expect.element(filter("Active 2")).toBeChecked();
+  expect(rows()).toEqual(["thread-4", "thread-0"]);
+  await filter("Working 1").click();
+  await expect.element(filter("Working 1")).toBeChecked();
+  expect(rows()).toEqual(["thread-1", "thread-5"]);
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(filter("Snoozed 1")).toBeChecked();
+  expect(rows()).toEqual(["thread-2"]);
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(filter("Settled 1")).toBeChecked();
+  expect(rows()).toEqual(["thread-3"]);
+});
