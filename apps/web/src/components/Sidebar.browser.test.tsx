@@ -1770,14 +1770,30 @@ describe("sidebar thread project name", () => {
 it("filters project folders by live status and keeps keyboard navigation in the selected list", async () => {
   await using _viewport = await useDesktopViewport();
   using stack = new DisposableStack();
+  const style = document.createElement("style");
+  style.textContent = appCss;
+  document.head.append(style);
+  stack.defer(() => style.remove());
   const previous = getClientSettings();
   stack.defer(() => __setClientSettingsForTests(previous));
   __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: true });
   const proj = project("Storefront");
   vi.mocked(useProjects).mockReturnValue([proj]);
-  vi.mocked(useQuietThreadShells).mockReturnValue([
+  const chats: EnvironmentThreadShell[] = [
     threadShell(proj.id, 0),
-    { ...threadShell(proj.id, 1), remoteWorking: true },
+    {
+      ...threadShell(proj.id, 1),
+      group: { id: "review", name: "Review" },
+      runtime: {
+        status: "running",
+        activeRunId: null,
+        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerName: "Codex",
+        lastError: null,
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    },
+    { ...threadShell(proj.id, 6), pinnedAt: "2026-01-02T00:00:00.000Z", remoteWorking: true },
     {
       ...threadShell(proj.id, 5),
       lineage: {
@@ -1797,7 +1813,8 @@ it("filters project folders by live status and keeps keyboard navigation in the 
       settledAt: "2026-01-01T00:00:00.000Z",
     },
     { ...threadShell(proj.id, 4), pinnedAt: "2026-01-01T00:00:00.000Z" },
-  ]);
+  ];
+  vi.mocked(useQuietThreadShells).mockReturnValue(chats);
   vi.mocked(useServerConfigEnvironmentIds).mockReturnValue(new Set([proj.environmentId]));
   vi.mocked(useThreadRouteTarget).mockReturnValue(null);
   vi.mocked(useHandleNewThread).mockReturnValue({
@@ -1809,27 +1826,55 @@ it("filters project folders by live status and keeps keyboard navigation in the 
     routeDraftId: null,
     routeThreadRef: null,
   });
-  await using screen = await render(
+  const view = () => (
     <SidebarProvider>
       <div className="flex w-80 min-w-0 flex-col overflow-hidden">
         <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
       </div>
-    </SidebarProvider>,
+    </SidebarProvider>
   );
+  await using screen = await render(view());
   const filter = (name: string) => screen.getByRole("radio", { name });
   const rows = () =>
     Array.from(screen.container.querySelectorAll("[data-thread-item]"), (el) =>
       el.getAttribute("data-thread-item")?.split(":").at(-1),
     );
+  await expect.element(filter("All 6")).toBeChecked();
+  expect(rows()).toEqual(
+    expect.arrayContaining([
+      "thread-0",
+      "thread-1",
+      "thread-2",
+      "thread-3",
+      "thread-4",
+      "thread-5",
+      "thread-6",
+    ]),
+  );
+  await filter("Active 2").click();
   await expect.element(filter("Active 2")).toBeChecked();
   expect(rows()).toEqual(["thread-4", "thread-0"]);
-  await filter("Working 1").click();
-  await expect.element(filter("Working 1")).toBeChecked();
-  expect(rows()).toEqual(["thread-1", "thread-5"]);
+  await filter("Working 2").click();
+  await expect.element(filter("Working 2")).toBeChecked();
+  expect(rows()).toEqual(["thread-6", "thread-1", "thread-5"]);
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(filter("Snoozed 1")).toBeChecked();
   expect(rows()).toEqual(["thread-2"]);
   await userEvent.keyboard("{ArrowRight}");
   await expect.element(filter("Settled 1")).toBeChecked();
   expect(rows()).toEqual(["thread-3"]);
+  await filter("Working 2").click();
+  // Completion changes both counts without a route change or a shelf grace period.
+  vi.mocked(useQuietThreadShells).mockReturnValue(
+    chats.map((chat) =>
+      chat.id === ThreadId.make("thread-1") ? { ...chat, runtime: null } : chat,
+    ),
+  );
+  await screen.rerender(view());
+  await expect.element(filter("Working 1")).toBeChecked();
+  expect(rows()).toEqual(["thread-6"]);
+  await filter("Active 3").click();
+  expect(rows()).toContain("thread-1");
+  await filter("All 6").click();
+  expect(rows()).toHaveLength(7);
 });

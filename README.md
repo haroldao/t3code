@@ -72,7 +72,7 @@ git clone --filter=blob:none https://github.com/haroldao/t3code.git t3code-layou
 cd t3code-layout
 ```
 
-Check **About T3 Code** before building. For **v0.1.17**, run `git switch --detach 79372e3a29e9f1e2390cc7168c7c77150edc798f` to reproduce the [tested layout](https://github.com/haroldao/t3code/commit/79372e3a29e9f1e2390cc7168c7c77150edc798f). For other versions, [check compatibility](./docs/user/custom-frontends.md#keep-your-fork-up-to-date) before using the latest code.
+Check **About T3 Code** before building. For **v0.1.17**, run `git switch --detach 9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc` to reproduce the [tested layout](https://github.com/haroldao/t3code/commit/9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc). For other versions, [check compatibility](./docs/user/custom-frontends.md#keep-your-fork-up-to-date) before using the latest code.
 
 ```sh
 vp i
@@ -97,7 +97,7 @@ test -f apps/web/dist/index.html &&
 2. Choose **Trust and Use** only if you trust the build. It runs with the desktop app’s permissions and can access your conversations and run commands.
 3. After the window reloads, enable **Settings → Labs → Boring sidebar (group by project)**. Leave **Two-line folder rows** off for compact rows. Open a conversation with subagents to see its nested chats.
 
-The four filters below Search show **Active**, **Working**, **Snoozed**, and **Settled**, from left to right. Hover for a label or use the arrow keys while the control has focus. Active includes pinned chats. Search still looks across all four statuses.
+The five filters below Search are **All**, **Active**, **Working**, **Snoozed**, and **Settled**. All opens by default. Working includes running and starting chats, even when pinned or grouped. Active shows the remaining open chats. Nested agents stay with their parent and do not add to its count. Hover for a label or use the arrow keys to switch filters. Search covers every status.
 
 #### 3. Free up disk space (optional)
 
