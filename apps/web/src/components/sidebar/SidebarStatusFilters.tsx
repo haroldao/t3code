@@ -3,13 +3,14 @@ import {
   AlarmClockIcon,
   CheckIcon,
   InboxIcon,
+  LayersIcon,
   MessageCircleIcon,
   MessageCircleMoreIcon,
 } from "lucide-react";
 import { useId } from "react";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
-const sections = ["active", "working", "snoozed", "settled"] as const;
+const sections = ["all", "active", "working", "snoozed", "settled"] as const;
 export type FolderStatus = (typeof sections)[number];
 
 function ActiveIcon() {
@@ -22,6 +23,7 @@ function ActiveIcon() {
 }
 
 const icons = {
+  all: LayersIcon,
   active: ActiveIcon,
   working: MessageCircleMoreIcon,
   snoozed: AlarmClockIcon,
@@ -40,6 +42,7 @@ export function SidebarStatusFilters({
   const gt = useGT();
   const group = useId();
   const labels = {
+    all: gt({ context: "sidebar section" })`All`,
     active: gt({ context: "sidebar section" })`Active`,
     working: gt({ context: "sidebar section" })`Working`,
     snoozed: gt({ context: "sidebar section" })`Snoozed`,
@@ -50,12 +53,12 @@ export function SidebarStatusFilters({
       role="radiogroup"
       aria-label={gt`Status`}
       data-sidebar-status-filters=""
-      className="relative isolate mt-2 grid h-8 shrink-0 grid-cols-4 rounded-full bg-sidebar-foreground/10 text-xs font-medium tabular-nums pointer-coarse:h-10"
+      className="relative isolate mt-2 grid h-8 shrink-0 grid-cols-5 rounded-full bg-sidebar-foreground/10 text-xs font-medium tabular-nums pointer-coarse:h-10"
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 -z-10 w-1/4 rounded-full bg-sidebar-foreground/15 motion-safe:transition-[inset-inline-start] motion-safe:duration-200 motion-safe:ease-out"
-        style={{ insetInlineStart: `${sections.indexOf(value) * 25}%` }}
+        className="pointer-events-none absolute inset-y-0 -z-10 w-1/5 rounded-full bg-sidebar-foreground/15 motion-safe:transition-[inset-inline-start] motion-safe:duration-200 motion-safe:ease-out"
+        style={{ insetInlineStart: `${(sections.indexOf(value) * 100) / sections.length}%` }}
       />
       {sections.map((status) => {
         const Icon = icons[status];
@@ -74,7 +77,7 @@ export function SidebarStatusFilters({
               value={status}
               checked={value === status}
               aria-label={`${labels[status]} ${count}`}
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
+              className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
               onChange={() => onChange(status)}
             />
             <Icon aria-hidden className="size-4 shrink-0" />
