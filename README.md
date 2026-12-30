@@ -23,9 +23,13 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ## What's new in this fork
 
-### Latest changes
-
 <table>
+  <thead>
+    <tr>
+      <th width="50%">Before</th>
+      <th width="50%">After</th>
+    </tr>
+  </thead>
   <tbody>
     <tr>
       <td colspan="2"><strong>Status tabs under the search bar</strong> · Five tabs filter the sidebar, each with a live count. From left to right:
@@ -39,57 +43,40 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
       </td>
     </tr>
     <tr>
-      <td colspan="2" align="center"><a href="./.github/readme/sidebar-toolbar.png"><img src="./.github/readme/sidebar-toolbar.png" width="414" alt="The search field with the menu and new thread buttons, above the All, Active, Working, Snoozed, and Settled filters" /></a></td>
+      <td valign="top"><a href="./.github/readme/sidebar-toolbar-before.png"><img src="./.github/readme/sidebar-toolbar-before.png" alt="A plain search row with no tabs below it" /></a></td>
+      <td valign="top"><a href="./.github/readme/sidebar-toolbar.png"><img src="./.github/readme/sidebar-toolbar.png" alt="The search field and two buttons above the All, Active, Working, Snoozed, and Settled tabs" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Sub-chat trees</strong> · Expand a conversation to open its sub-chats. Lines connect them to their parent, and a green check marks finished work. Ctrl-click any open arrow to close every tree at once. Ctrl-click a closed one to reopen them all.</td>
+    </tr>
+    <tr>
+      <td valign="top"><a href="./.github/readme/sidebar-before.png"><img src="./.github/readme/sidebar-before.png" alt="The sidebar lists chats by project and does not show sub-chats" /></a></td>
+      <td valign="top"><a href="./.github/readme/trees-open.png"><img src="./.github/readme/trees-open.png" alt="Sub-chats and their own sub-chats connected by lines, with green checks on two finished tasks" /></a></td>
     </tr>
     <tr>
       <td colspan="2"><strong>Group by status</strong> · Open the menu beside the search field and turn on <strong>Group by status</strong>. Chats are then listed under Asking, Working, Review, and Settled instead of by project.</td>
     </tr>
     <tr>
-      <td width="50%" valign="top"><a href="./.github/readme/status-groups.png"><img src="./.github/readme/status-groups.png" alt="Two chats under Asking and one under Working, with their sub-chats open" /></a></td>
-      <td width="50%" valign="top"><a href="./.github/readme/status-groups-review.png"><img src="./.github/readme/status-groups-review.png" alt="Asking and Working are closed, and finished chats are listed under Review and Settled" /></a></td>
+      <td valign="top"><a href="./.github/readme/sidebar-before.png"><img src="./.github/readme/sidebar-before.png" alt="The sidebar lists chats by project and does not show sub-chats" /></a></td>
+      <td valign="top"><a href="./.github/readme/status-groups.png"><img src="./.github/readme/status-groups.png" alt="The same chats grouped under Asking, Working, Review, and Settled" /></a></td>
     </tr>
     <tr>
-      <td colspan="2"><strong>Sub-chat trees</strong> · Lines connect each sub-chat to its parent, and a green check on the branch marks finished work. Ctrl-click any open arrow to close every tree at once. Ctrl-click a closed one to reopen them all.</td>
+      <td colspan="2"><strong>Title bar</strong> · The wordmark is gone, and the back and forward arrows moved to the right.</td>
     </tr>
     <tr>
-      <td width="50%" valign="top"><a href="./.github/readme/trees-open.png"><img src="./.github/readme/trees-open.png" alt="Sub-chats and their own sub-chats connected by lines, with green checks on two finished tasks" /></a></td>
-      <td width="50%" valign="top"><a href="./.github/readme/trees-closed.png"><img src="./.github/readme/trees-closed.png" alt="The same sidebar after a Ctrl-click, with every tree closed" /></a></td>
+      <td valign="top"><a href="./.github/readme/title-bar-before.png"><img src="./.github/readme/title-bar-before.png" alt="The T3 Code wordmark with the arrows beside it" /></a></td>
+      <td valign="top"><a href="./.github/readme/title-bar.png"><img src="./.github/readme/title-bar.png" alt="No wordmark, with the arrows at the right edge" /></a></td>
     </tr>
     <tr>
-      <td colspan="2"><strong>Title bar and corners</strong> · The T3 Code wordmark is gone, and the back and forward arrows moved to the right. The search field, buttons, and tabs share the same squarer corners.</td>
+      <td colspan="2"><strong>Desktop composer</strong> · Attach, stop, and send sit beside the prompt, with squarer corners. The branch and model stay visible below.</td>
     </tr>
     <tr>
-      <td colspan="2"><strong>Stop and Send</strong> · Both buttons now have squarer corners to match the composer. The permissions button is gone from the row below. Change permissions from the model menu.</td>
+      <td valign="top"><a href="./.github/readme/composer-before.png"><img src="./.github/readme/composer-before.png" alt="A two-line draft with attachment, model, and a round send button along the bottom" /></a></td>
+      <td valign="top"><a href="./.github/readme/composer.png"><img src="./.github/readme/composer.png" alt="The same draft with a square-cornered send button beside the text and a separate row for workspace and model" /></a></td>
     </tr>
     <tr>
-      <td colspan="2" align="center"><a href="./.github/readme/composer-stop.png"><img src="./.github/readme/composer-stop.png" width="760" alt="The composer while an agent works, with a square-cornered red stop button and the model in the row below" /></a></td>
-    </tr>
-  </tbody>
-</table>
-
-### Before and after
-
-<table>
-  <thead>
-    <tr>
-      <th width="50%">Before</th>
-      <th width="50%">After</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td colspan="2"><strong>Project sidebar</strong> · Expand a conversation to open its sub-chats, drawn as a tree with a check on finished work.</td>
-    </tr>
-    <tr>
-      <td><a href="./.github/readme/sidebar-before.png"><img src="./.github/readme/sidebar-before.png" alt="The checkout review appears as a single row in the Storefront project" /></a></td>
-      <td><a href="./.github/readme/sidebar-after.png"><img src="./.github/readme/sidebar-after.png" alt="Sub-chats branch from two expanded conversations, with a green check on each finished task" /></a></td>
-    </tr>
-    <tr>
-      <td colspan="2"><strong>Desktop composer</strong> · Attach, dictate, and send beside the prompt. The branch and model stay visible below, and permissions are in the model menu.</td>
-    </tr>
-    <tr>
-      <td><a href="./.github/readme/composer-before.png"><img src="./.github/readme/composer-before.png" alt="A two-line draft with attachment, model, voice, and send controls along the bottom" /></a></td>
-      <td><a href="./.github/readme/composer.png"><img src="./.github/readme/composer.png" alt="The same draft with actions beside the text and a separate row for workspace and model settings" /></a></td>
+      <td valign="top"><a href="./.github/readme/composer-stop-before.png"><img src="./.github/readme/composer-stop-before.png" alt="A round red stop button while an agent works" /></a></td>
+      <td valign="top"><a href="./.github/readme/composer-stop.png"><img src="./.github/readme/composer-stop.png" alt="A square-cornered red stop button beside the prompt" /></a></td>
     </tr>
     <tr>
       <td colspan="2"><strong>Panel tabs</strong> · On narrow screens, the first tab now sits beside the sidebar button.</td>
