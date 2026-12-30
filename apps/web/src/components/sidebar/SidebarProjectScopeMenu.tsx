@@ -1,16 +1,15 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
-import type {
-  EnvironmentId,
-  EnvironmentMachineKind,
-  ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import { part, plural, T, useGT } from "gt-react";
 import { CheckIcon, FolderIcon, FolderPlusIcon, ListFilterIcon, SettingsIcon } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type RefObject,
   useReducer,
   useRef,
   useState,
@@ -29,6 +28,7 @@ import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
 import { ADD_PROJECT_SCOPE_ITEM_VALUE, reduceSidebarProjectScopeMenuState } from "../Sidebar.logic";
 import { useVirtualizedCombobox, VirtualizedComboboxList } from "../VirtualizedComboboxList";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
   Combobox,
   ComboboxEmpty,
@@ -66,6 +66,7 @@ function ProjectScopeRowIcon(props: {
 }
 
 export interface SidebarProjectScopeMenuProps {
+  readonly triggerRef: RefObject<HTMLButtonElement | null>;
   readonly environments: readonly { environmentId: EnvironmentId; label: string }[];
   readonly excludedEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly onChangeEnvironmentFilter: (next: ReadonlySet<EnvironmentId>) => void;
@@ -76,6 +77,9 @@ export interface SidebarProjectScopeMenuProps {
   readonly primaryEnvironmentId: EnvironmentId | null;
   readonly environmentMachineById: ReadonlyMap<EnvironmentId, EnvironmentMachineKind>;
   readonly keybindings: ResolvedKeybindingsConfig;
+  /** Undefined where the list has no status groups. */
+  readonly groupByStatus: boolean | undefined;
+  readonly onChangeGroupByStatus: (next: boolean) => void;
   readonly onSetProjectScopeKeys: (keys: readonly string[]) => void;
   readonly onToggleProjectScopeKey: (key: string) => void;
   readonly onOpenProjectSettings: (projectGroup: SidebarProjectSnapshot) => void;
@@ -87,6 +91,7 @@ export interface SidebarProjectScopeMenuProps {
  * list work out of `Sidebar` so opening or filtering never re-renders thread rows.
  */
 export function SidebarProjectScopeMenu({
+  triggerRef,
   environments,
   excludedEnvironmentIds,
   onChangeEnvironmentFilter,
@@ -97,6 +102,8 @@ export function SidebarProjectScopeMenu({
   primaryEnvironmentId,
   environmentMachineById,
   keybindings,
+  groupByStatus,
+  onChangeGroupByStatus,
   onSetProjectScopeKeys,
   onToggleProjectScopeKey,
   onOpenProjectSettings,
@@ -269,6 +276,7 @@ export function SidebarProjectScopeMenu({
       }}
     >
       <ComboboxTrigger
+        ref={triggerRef}
         render={
           <SidebarHeaderIconButton
             label={
@@ -479,6 +487,17 @@ export function SidebarProjectScopeMenu({
             );
           }}
         />
+        {groupByStatus === undefined ? null : (
+          <div className="shrink-0 border-t border-border/70 p-1">
+            <label className="flex min-h-8 cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm hover:bg-foreground/[0.09] sm:min-h-7">
+              <Checkbox
+                checked={groupByStatus}
+                onCheckedChange={(checked) => onChangeGroupByStatus(checked)}
+              />
+              <T>Group by status</T>
+            </label>
+          </div>
+        )}
         {showEnvironmentFilter ? (
           <SidebarEnvironmentFilter
             label={environmentLabel}

@@ -7,7 +7,9 @@ import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import { type ThreadListSection } from "@t3tools/client-runtime/state/thread-list";
 import {
   hasUnseenCompletion,
+  resolveThreadListRowStatus,
   resolveThreadListStatus,
+  type ThreadListRowStatusInput,
   type ThreadListStatusInput,
   waitsOnlyOnUserAction,
 } from "@t3tools/client-runtime/state/thread-status";
@@ -21,16 +23,12 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import { defaultAnimateLayoutChanges, type AnimateLayoutChanges } from "@dnd-kit/sortable";
-import {
-  type ContextMenuItem,
-  type EnvironmentId,
-  type ProjectId,
-  type ResolvedKeybindingsConfig,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@t3tools/contracts/settings";
-import type { AsyncResult } from "effect/reactivity";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   effectiveSnoozed,
   hasUnseenRunFailure,
@@ -1224,6 +1222,8 @@ export interface SidebarFolderRow {
   readonly parentKey: string | null;
   readonly depth: number;
   readonly last: boolean;
+  /** Bit n is set when the parent line at depth n runs on past this row to a later sibling. */
+  readonly rails: number;
   readonly expanded: boolean | undefined;
 }
 
@@ -1290,7 +1290,7 @@ export function sidebarFolderTree<T extends FolderThread>(
     const visible: T[] = [];
     const hiddenThreads: T[] = [];
     let canShowLess = false;
-    function append(thread: T, depth: number, last: boolean, hidden: boolean) {
+    function append(thread: T, depth: number, last: boolean, hidden: boolean, rails: number) {
       const key = keyOf(thread);
       const tasks = children.get(key);
       const expanded = tasks ? !collapsedKeys.has(key) : undefined;
@@ -1303,24 +1303,46 @@ export function sidebarFolderTree<T extends FolderThread>(
       } else {
         visible.push(thread);
         if (depth > 0 || tasks) {
-          rows.set(key, { parentKey: parents.get(key) ?? null, depth, last, expanded });
+          rows.set(key, { parentKey: parents.get(key) ?? null, depth, last, rails, expanded });
         }
       }
       if (!tasks) return;
+      const taskRails = depth === 0 || last ? rails : rails | (1 << (depth - 1));
       for (const task of tasks) {
         if (previewCount > 0 && !expanded && !routePath.has(keyOf(task))) continue;
-        append(task, depth + 1, !expanded || task === tasks.at(-1), hidden);
+        append(task, depth + 1, !expanded || task === tasks.at(-1), hidden, taskRails);
       }
     }
     for (const [index, root] of rootsInFolder.entries()) {
       // Preview whole conversations. A selected child keeps its path through a folded branch.
       const overflow = index >= previewCount && !routePath.has(keyOf(root));
       if (showAll && overflow) canShowLess = true;
-      append(root, 0, true, overflow && !showAll);
+      append(root, 0, true, overflow && !showAll, 0);
     }
     return { threads: visible, rows, hiddenThreads, canShowLess };
   }
-  return { roots, list };
+  return { roots, list, parentKeys: [...children.keys()] };
+}
+
+export type SidebarStatusGroup = "asking" | "working" | "review";
+
+/** Open threads by who has the next move: you, the agent, or you again to read the result. */
+export function sidebarStatusGroupOf(thread: ThreadListRowStatusInput): SidebarStatusGroup {
+  switch (resolveThreadListRowStatus(thread)) {
+    case "approval":
+    case "input":
+    case "action":
+    case "request":
+    case "failed":
+    case "limited":
+      return "asking";
+    case "preparing":
+    case "working":
+    case "waiting":
+      return "working";
+    default:
+      return "review";
+  }
 }
 
 export type SidebarTopStatusKind =
@@ -1626,43 +1648,4 @@ export function sortScopedProjectsForSidebar<
       left.environmentId.localeCompare(right.environmentId) ||
       left.id.localeCompare(right.id),
   );
-}
-
-export interface ThreadGroupDestination {
-  readonly projectRef: ScopedProjectRef;
-  readonly projectLabel: string;
-  /** The machine's name, when the destinations are on more than one machine. */
-  readonly environmentLabel: string | null;
-}
-
-/**
- * Where "New thread in group" can start a thread: each project and machine that holds a member
- * of the group, in member order. `projectLabel` returns null where a thread cannot start: the
- * project is gone or archived, or its machine is offline, has Thread groups off, or does not
- * let this client start threads.
- */
-export function threadGroupDestinations(input: {
-  readonly members: ReadonlyArray<{
-    readonly environmentId: EnvironmentId;
-    readonly projectId: ProjectId;
-  }>;
-  readonly projectLabel: (projectRef: ScopedProjectRef) => string | null;
-  readonly environmentLabel: (environmentId: EnvironmentId) => string | null;
-}): ThreadGroupDestination[] {
-  const seen = new Set<string>();
-  const destinations: Array<Omit<ThreadGroupDestination, "environmentLabel">> = [];
-  for (const { environmentId, projectId } of input.members) {
-    const key = `${environmentId}:${projectId}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const projectRef = { environmentId, projectId };
-    const projectLabel = input.projectLabel(projectRef);
-    if (projectLabel !== null) destinations.push({ projectRef, projectLabel });
-  }
-  const machines = new Set(destinations.map(({ projectRef }) => projectRef.environmentId));
-  return destinations.map((destination) => ({
-    ...destination,
-    environmentLabel:
-      machines.size > 1 ? input.environmentLabel(destination.projectRef.environmentId) : null,
-  }));
 }

@@ -32,14 +32,11 @@ import {
 } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { secondTick, toServerClock } from "@t3tools/client-runtime/clock";
-import {
-  AuthOrchestrationOperateScope,
-  type ContextMenuSource,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ProjectIconColor,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ContextMenuSource } from "@t3tools/contracts/ipc";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
@@ -99,7 +96,7 @@ import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time
 import { parseTimestampDate } from "../../timestampFormat";
 import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { cn } from "~/lib/utils";
+import { cn, isMacPlatform } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import {
@@ -597,6 +594,8 @@ type SortableThreadRowBag = Pick<
 >;
 
 export const draftSurfaceClassName = "bg-warning/4 hover:bg-warning/8";
+/** Stronger inside a colored group, whose own tint mutes the amber. */
+const groupedDraftSurfaceClassName = "bg-warning/8 hover:bg-warning/12";
 export const draftPenClassName = "size-3 shrink-0 text-warning-foreground";
 
 /** A card's height in rem, from the lines it shows; summed in px at the 16px default. */
@@ -886,8 +885,13 @@ type SidebarThreadRowProps = {
   // "outline" is a row under a thread group.
   variant: "card" | "slim" | "folder" | "folder-multiline" | "outline";
   delegationDepth?: number | undefined;
+  /** Folder rows outside their project's folder lead with its icon. */
+  showProject?: boolean | undefined;
+  /** Bit n: the parent line at depth n continues below this row. */
+  delegationRails?: number | undefined;
   delegationExpanded?: boolean | undefined;
-  onToggleDelegation?: ((key: string) => void) | undefined;
+  /** `all` gives every nested list the state this one changes to. */
+  onToggleDelegation?: ((key: string, all: boolean) => void) | undefined;
   /** Outline rows: the last row ends the group's connector line. */
   lastInGroup?: boolean | undefined;
   /** The heading of this row's group is being dragged, and the row moves with it. */
@@ -1320,6 +1324,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     }
   };
 
+  // A thread dragged on its own can land in another group, so it drops its tint.
+  const groupTint =
+    variant === "outline" && props.dragInGroup == null ? props.groupTint : undefined;
   const rowSurfaceClassName = cn(
     "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     variantAction === "unsettle" &&
@@ -1330,7 +1337,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       : isSelected || props.sweepAction !== null
         ? "bg-sidebar-row-selected text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
         : hasUnsentDraft
-          ? cn(draftSurfaceClassName, "text-sidebar-foreground")
+          ? cn(
+              groupTint ? groupedDraftSurfaceClassName : draftSurfaceClassName,
+              "text-sidebar-foreground",
+            )
           : shouldRecede
             ? "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
             : "bg-transparent text-sidebar-foreground hover:bg-sidebar-row-hover",
@@ -1384,13 +1394,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   });
 
   // A spacer on the title's line takes the free space, so the title keeps its natural width.
+  // A parent task's title does too, so its chevron follows the text.
   const titleStretches =
-    variant !== "card" ||
-    !(["top", "middle", "bottom"] as const).some(
-      (line) =>
-        props.layout[line].some((token) => token.id === "title") &&
-        props.layout[line].some((token) => token.id === "spacer"),
-    );
+    variant !== "card"
+      ? props.onToggleDelegation === undefined
+      : !(["top", "middle", "bottom"] as const).some(
+          (line) =>
+            props.layout[line].some((token) => token.id === "title") &&
+            props.layout[line].some((token) => token.id === "spacer"),
+        );
   // Cards can let a long title wrap onto a second line; slim and folder rows stay one line.
   const titleWraps =
     variant === "card" &&
@@ -1837,9 +1849,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             bottom: underTitleLine,
           },
           titleLine: "middle",
-          // The merged line keeps whenever any of the card's lines is kept. Outline rows always keep
-          // it, so the provider icon stays under the title.
-          keepLines: props.layout.keepLines.length > 0 || variant === "outline" ? ["bottom"] : [],
+          // The merged line keeps whenever any of the card's lines is kept. Outline rows keep it
+          // when an end item draws, so the provider icon stays under the title.
+          keepLines:
+            props.layout.keepLines.length > 0 || (variant === "outline" && endLead !== undefined)
+              ? ["bottom"]
+              : [],
           hasContent: (token) => nodeFor(token) !== null,
         }
       : {
@@ -1893,7 +1908,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     const outline = variant === "outline";
     const depth = Math.min(props.delegationDepth ?? 0, 5);
     const connected = outline || depth > 0;
-    const branchInset = depth * 1.25;
+    // Each level steps in by 1.25rem. A level's line runs down from the middle of its icon.
+    const nodeCenter = (level: number) => 1.125 + level * 1.25;
+    const doneAtNode = inFolderVariant && topStatus?.icon === "done";
+    const rootIcon =
+      inFolderVariant &&
+      depth === 0 &&
+      (props.showProject || props.onToggleDelegation) &&
+      shows("projectIcon")
+        ? projectFavicon
+        : null;
     const multiline = variant === "folder-multiline" || outline;
     const inFolder = variant === "folder" || multiline;
     // content-visibility clips a box's contents to that box, and an outline row's connector crosses
@@ -1923,11 +1947,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         data-sidebar-section={props.section}
         {...sortableRootProps}
         {...(fileDropHandlers ?? {})}
-        style={
-          depth > 0
-            ? { ...sortableRootProps.style, paddingInlineStart: `${branchInset + 0.75}rem` }
-            : sortableRootProps.style
-        }
         className={cn(
           "list-none",
           !connected && skipOffscreenClassName,
@@ -1936,55 +1955,59 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           // A dragged row sits at the depth the drop gives it.
           (props.dragInGroup ?? outline) && "ps-5",
           (connected || props.onToggleDelegation) && "relative",
-          // A thread dragged on its own can land in another group, so it drops its tint.
-          outline &&
-            props.groupTint &&
-            props.dragInGroup == null &&
+          groupTint &&
             cn(
               "isolate before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10",
               props.lastInGroup && "before:rounded-b-md",
-              projectIconTintClassName(props.groupTint),
+              projectIconTintClassName(groupTint),
             ),
         )}
       >
-        {props.onToggleDelegation ? (
-          <button
-            type="button"
-            data-sidebar-action-for={threadKey}
-            data-sidebar-disclosure=""
-            aria-label={
-              props.delegationExpanded
-                ? gt`Collapse ${{ label: thread.title }}`
-                : gt`Expand ${{ label: thread.title }}`
-            }
-            aria-expanded={props.delegationExpanded}
-            className="absolute start-0 top-1.5 z-10 flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            style={depth > 0 ? { insetInlineStart: `${branchInset + 0.625}rem` } : undefined}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => props.onToggleDelegation?.(threadKey)}
+        {depth > 0 || props.delegationExpanded ? (
+          // One opacity group, like the thread group connector below.
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 -top-px bottom-0 z-10 text-sidebar-foreground opacity-20"
           >
-            <ChevronDownIcon
-              aria-hidden
-              className={cn(
-                "size-3.5 motion-safe:transition-transform motion-safe:duration-150",
-                !props.delegationExpanded && "-rotate-90",
-              )}
-            />
-          </button>
+            {Array.from({ length: depth }, (_, level) =>
+              (
+                level === depth - 1
+                  ? !props.lastInGroup
+                  : (props.delegationRails ?? 0) & (1 << level)
+              ) ? (
+                <span
+                  key={level}
+                  className="absolute inset-y-0 border-s border-current"
+                  style={{ insetInlineStart: `${nodeCenter(level)}rem` }}
+                />
+              ) : null,
+            )}
+            {depth > 0 ? (
+              <span
+                className="absolute top-0 h-[calc(--spacing(4.5)+1px)] w-2.5 rounded-es-md border-s border-b border-current"
+                style={{ insetInlineStart: `${nodeCenter(depth - 1)}rem` }}
+              />
+            ) : null}
+            {props.delegationExpanded ? (
+              <span
+                className="absolute top-7.5 bottom-0 border-s border-current"
+                style={{ insetInlineStart: `${nodeCenter(depth)}rem` }}
+              />
+            ) : null}
+          </span>
         ) : null}
-        {connected && props.dragInGroup !== false ? (
+        {outline && props.dragInGroup !== false ? (
           // One opacity group: the rail and the branch share pixels where they meet, and two
           // translucent lines add up there. It ends at the row surface.
           <span
             aria-hidden
-            style={depth > 0 ? { insetInlineStart: `${branchInset - 0.5}rem` } : undefined}
             className={cn(
               "pointer-events-none absolute start-3 -top-px bottom-0 w-2",
               "text-sidebar-foreground",
               props.activeGroup ? "opacity-40" : "opacity-20",
             )}
           >
-            {depth > 0 || props.lastInGroup ? null : (
+            {props.lastInGroup ? null : (
               <span className="absolute inset-y-0 start-0 border-s border-current" />
             )}
             {/* Meets the middle of the title line at any interface font size. */}
@@ -2018,8 +2041,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : "flex h-9 items-center gap-2.5 px-2.5",
                 // Lines titles up with the folder name, past its chevron and icon.
-                outline ? "ps-3" : depth > 0 ? "ps-6" : inFolder && "ps-9",
+                outline ? "ps-3" : inFolder && "ps-9",
               )}
+              style={
+                depth > 0 ? { paddingInlineStart: `${nodeCenter(depth) + 1.125}rem` } : undefined
+              }
               onClick={handleClick}
               onPointerEnter={intentPrefetch.onPointerEnter}
               onPointerLeave={intentPrefetch.onPointerLeave}
@@ -2030,6 +2056,30 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             />
           }
         >
+          {rootIcon || doneAtNode || depth > 0 || props.onToggleDelegation ? (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-2.5 flex size-4 items-center justify-center"
+              style={{ insetInlineStart: `${nodeCenter(depth) - 0.5}rem` }}
+            >
+              {rootIcon ??
+                (doneAtNode ? null : (
+                  <span className="size-1.5 rounded-full bg-sidebar-foreground/35" />
+                ))}
+              {doneAtNode ? (
+                <TopStatusIcon
+                  icon="done"
+                  className={cn(
+                    "translate-y-0",
+                    topStatus.className,
+                    rootIcon
+                      ? "absolute -end-1 -bottom-1 size-3 rounded-full bg-sidebar"
+                      : "size-4",
+                  )}
+                />
+              ) : null}
+            </span>
+          ) : null}
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
             {inFolder || !shows("projectIcon") ? null : (
@@ -2052,6 +2102,49 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {outline && shows("projectIcon") ? projectFavicon : null}
             {draftIndicator}
             {title}
+            {props.onToggleDelegation ? (
+              <span className="-ms-1.5 flex min-w-5 flex-1">
+                <button
+                  type="button"
+                  data-sidebar-action-for={threadKey}
+                  data-sidebar-disclosure=""
+                  aria-label={
+                    props.delegationExpanded
+                      ? gt`Collapse ${{ label: thread.title }}`
+                      : gt`Expand ${{ label: thread.title }}`
+                  }
+                  aria-expanded={props.delegationExpanded}
+                  className="flex size-5 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onDoubleClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => {
+                    // Enter and Space press this button, not the row around it.
+                    if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+                  }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const isMac = isMacPlatform(navigator.platform);
+                    // Ctrl+click on a Mac also asks for the context menu, which handles it below.
+                    if (isMac && event.ctrlKey) return;
+                    props.onToggleDelegation?.(threadKey, isMac ? event.metaKey : event.ctrlKey);
+                  }}
+                  onContextMenu={(event) => {
+                    if (!event.ctrlKey || !isMacPlatform(navigator.platform)) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    props.onToggleDelegation?.(threadKey, true);
+                  }}
+                >
+                  <ChevronDownIcon
+                    aria-hidden
+                    className={cn(
+                      "size-3.5 motion-safe:transition-transform motion-safe:duration-150",
+                      !props.delegationExpanded && "-rotate-90",
+                    )}
+                  />
+                </button>
+              </span>
+            ) : null}
             {outline ? (
               // The title keeps most of the line: a long machine name truncates first.
               <span className="flex max-w-[40%] min-w-0 items-center gap-1.5">
@@ -2105,7 +2198,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       <AlarmClockIcon aria-hidden className="size-3" />
                       <SnoozeWakeLabel snoozedUntil={props.snoozedUntil} />
                     </span>
-                  ) : (inFolder || isWokeStatus) && topStatus ? (
+                  ) : (inFolder || isWokeStatus) && topStatus && !doneAtNode ? (
                     // Folder rows have no status line, so the status takes the time slot.
                     // Outline rows keep the room for the title and show the icon alone.
                     <span

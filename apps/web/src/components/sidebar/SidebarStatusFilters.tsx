@@ -53,11 +53,11 @@ export function SidebarStatusFilters({
       role="radiogroup"
       aria-label={gt`Status`}
       data-sidebar-status-filters=""
-      className="relative isolate mt-2 grid h-8 shrink-0 grid-cols-5 rounded-full bg-sidebar-foreground/10 text-xs font-medium tabular-nums pointer-coarse:h-10"
+      className="relative isolate mt-2 grid h-8 shrink-0 grid-cols-5 rounded-lg bg-sidebar-foreground/10 text-xs font-medium tabular-nums pointer-coarse:h-10"
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 -z-10 w-1/5 rounded-full bg-sidebar-foreground/15 motion-safe:transition-[inset-inline-start] motion-safe:duration-200 motion-safe:ease-out"
+        className="pointer-events-none absolute inset-y-0 -z-10 w-1/5 rounded-lg bg-sidebar-foreground/15 motion-safe:transition-[inset-inline-start] motion-safe:duration-200 motion-safe:ease-out"
         style={{ insetInlineStart: `${(sections.indexOf(value) * 100) / sections.length}%` }}
       />
       {sections.map((status) => {
@@ -68,7 +68,7 @@ export function SidebarStatusFilters({
             key={status}
             label={labels[status]}
             render={
-              <label className="relative flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-full text-sidebar-foreground/75 hover:text-sidebar-foreground has-checked:text-sidebar-foreground has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring" />
+              <label className="relative flex min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg text-sidebar-foreground/75 hover:text-sidebar-foreground has-checked:text-sidebar-foreground has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring" />
             }
           >
             <input

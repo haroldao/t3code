@@ -111,8 +111,7 @@ export function installSidebarTree(root: HTMLElement) {
     // A thread opens on click, so its disclosure is a separate button.
     const disclosure =
       event.key === "ArrowRight" || event.key === "ArrowLeft"
-        ? (row.parentElement?.querySelector<HTMLElement>(":scope > [data-sidebar-disclosure]") ??
-          row)
+        ? (row.querySelector<HTMLElement>("[data-sidebar-disclosure]") ?? row)
         : row;
     let target: HTMLElement | undefined;
     switch (event.key) {

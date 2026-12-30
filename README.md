@@ -19,7 +19,7 @@
 
 T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 
-It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
+It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
 
 ## What's new in this fork
 
@@ -32,14 +32,14 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
   </thead>
   <tbody>
     <tr>
-      <td colspan="2"><strong>Project sidebar</strong> · Expand a conversation to open its sub-chats.</td>
+      <td colspan="2"><strong>Project sidebar</strong> · Expand a conversation to open its sub-chats, drawn as a tree with a check on finished work.</td>
     </tr>
     <tr>
       <td><a href="./.github/readme/sidebar-before.png"><img src="./.github/readme/sidebar-before.png" alt="The checkout review appears as a single row in the Storefront project" /></a></td>
-      <td><a href="./.github/readme/sidebar-after.png"><img src="./.github/readme/sidebar-after.png" alt="Three agent tasks appear under the expanded checkout review" /></a></td>
+      <td><a href="./.github/readme/sidebar-after.png"><img src="./.github/readme/sidebar-after.png" alt="Sub-chats branch from two expanded conversations, with a green check on each finished task" /></a></td>
     </tr>
     <tr>
-      <td colspan="2"><strong>Desktop composer</strong> · Attach, dictate, and send beside the prompt. The branch, model, and permissions stay visible below.</td>
+      <td colspan="2"><strong>Desktop composer</strong> · Attach, dictate, and send beside the prompt. The branch and model stay visible below, and permissions are in the model menu.</td>
     </tr>
     <tr>
       <td><a href="./.github/readme/composer-before.png"><img src="./.github/readme/composer-before.png" alt="A two-line draft with attachment, model, voice, and send controls along the bottom" /></a></td>
@@ -52,12 +52,12 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
       <td><a href="./.github/readme/panel-tabs-before.png"><img src="./.github/readme/panel-tabs-before.png" alt="The sidebar button overlaps the Files icon in the maximized panel" /></a></td>
       <td><a href="./.github/readme/panel-tabs.png"><img src="./.github/readme/panel-tabs.png" alt="The Files and Browser tabs sit to the right of the sidebar button" /></a></td>
     </tr>
-    <tr>
-      <td align="center"><a href="./.github/readme/desktop-before.png">View original desktop</a></td>
-      <td align="center"><a href="./.github/readme/nested-chats.png">View updated desktop</a></td>
-    </tr>
   </tbody>
 </table>
+
+**Close every tree at once.** Ctrl-click any sub-chat arrow to close all open trees. Ctrl-click a closed one to reopen them all.
+
+**Group by status.** Open the menu beside the search field and turn on **Group by status**. The sidebar then lists chats under Asking, Working, Review, and Settled instead of by project.
 
 ### Try the layout
 
@@ -72,7 +72,7 @@ git clone --filter=blob:none https://github.com/haroldao/t3code.git t3code-layou
 cd t3code-layout
 ```
 
-Check **About T3 Code** before building. For **v0.1.17**, run `git switch --detach 9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc` to reproduce the [tested layout](https://github.com/haroldao/t3code/commit/9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc). For other versions, [check compatibility](./docs/user/custom-frontends.md#keep-your-fork-up-to-date) before using the latest code.
+Check **About T3 Code** before building. For **v0.1.18**, run `git switch --detach b837d9324e05885fdebbf2bd4d85469a6def8370` to reproduce the [tested layout](https://github.com/haroldao/t3code/commit/b837d9324e05885fdebbf2bd4d85469a6def8370). For **v0.1.17**, use the [previous layout](https://github.com/haroldao/t3code/commit/9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc) instead: `git switch --detach 9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc`. For other versions, [check compatibility](./docs/user/custom-frontends.md#keep-your-fork-up-to-date) before using the latest code.
 
 ```sh
 vp i
