@@ -118,14 +118,12 @@ function readWindowFullscreen(): boolean {
   return windowFullscreenSnapshot;
 }
 
-function readInitialThreadSidebarWidth(): number {
+function readInitialThreadSidebarWidth(): number | null {
   try {
-    return resolveInitialThreadSidebarWidth(
-      getLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY, Schema.Finite),
-    );
+    return getLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY, Schema.Finite);
   } catch (error) {
     console.error("Could not read persisted thread sidebar width.", error);
-    return resolveInitialThreadSidebarWidth(null);
+    return null;
   }
 }
 
@@ -450,11 +448,16 @@ export function AppSidebarLayout({
   );
   const routePanelAnimationsActive = panelAnimationsActive && !panelAnimationsSuppressed;
   const isMacosDesktop = macosDesktopBridge() !== null;
-  const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
+  const [savedWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
+  const projectFolders = useClientSettings((settings) => settings.boringSidebarEnabled);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
   const viewportWidth = useSyncExternalStore(subscribeToViewportWidth, readViewportWidth);
   const [brandWidth, setBrandWidth] = useState(0);
   const interfaceFontSize = useClientSettings((settings) => settings.fontSizeInterface);
+  // Leave room for the nested titles and provider badges until the user resizes.
+  const sidebarWidth = resolveInitialThreadSidebarWidth(
+    savedWidth ?? (projectFolders ? Math.min(374, Math.round(viewportWidth * 0.29)) : null),
+  );
   const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth, interfaceFontSize);
   const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(viewportWidth, sidebarMinimumWidth);
   const resetSidebarWidth = () => {
@@ -463,7 +466,7 @@ export function AppSidebarLayout({
     } catch (error) {
       console.error("Could not clear persisted thread sidebar width.", error);
     }
-    setSidebarWidth(resolveInitialThreadSidebarWidth(null));
+    setSidebarWidth(null);
   };
   const isWindowFullscreen = useSyncExternalStore(
     subscribeToWindowFullscreen,
