@@ -7,7 +7,9 @@ import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import { type ThreadListSection } from "@t3tools/client-runtime/state/thread-list";
 import {
   hasUnseenCompletion,
+  resolveThreadListRowStatus,
   resolveThreadListStatus,
+  type ThreadListRowStatusInput,
   type ThreadListStatusInput,
   waitsOnlyOnUserAction,
 } from "@t3tools/client-runtime/state/thread-status";
@@ -1320,6 +1322,27 @@ export function sidebarFolderTree<T extends FolderThread>(
     return { threads: visible, rows, hiddenThreads, canShowLess };
   }
   return { roots, list, parentKeys: [...children.keys()] };
+}
+
+export type SidebarStatusGroup = "asking" | "working" | "review";
+
+/** Open threads by who has the next move: you, the agent, or you again to read the result. */
+export function sidebarStatusGroupOf(thread: ThreadListRowStatusInput): SidebarStatusGroup {
+  switch (resolveThreadListRowStatus(thread)) {
+    case "approval":
+    case "input":
+    case "action":
+    case "request":
+    case "failed":
+    case "limited":
+      return "asking";
+    case "preparing":
+    case "working":
+    case "waiting":
+      return "working";
+    default:
+      return "review";
+  }
 }
 
 export type SidebarTopStatusKind =

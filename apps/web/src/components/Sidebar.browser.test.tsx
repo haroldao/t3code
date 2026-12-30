@@ -1915,4 +1915,25 @@ it("filters project folders by live status and keeps keyboard navigation in the 
   expect(rows()).toContain("thread-1");
   await filter("All 6").click();
   expect(rows()).toHaveLength(7);
+  localStorage.setItem("t3code:sidebar:group-by-status", "true");
+  stack.defer(() => localStorage.removeItem("t3code:sidebar:group-by-status"));
+  vi.mocked(useQuietThreadShells).mockReturnValue([
+    ...chats,
+    { ...threadShell(proj.id, 7), hasPendingUserInput: true },
+  ]);
+  await screen.unmount();
+  await using grouped = await render(view());
+  const listed = () =>
+    Array.from(
+      grouped.container.querySelectorAll('[data-sidebar-row^="shelf:"], [data-thread-item]'),
+      (el) =>
+        el.getAttribute("data-thread-item")?.split(":").at(-1) ??
+        el.getAttribute("data-sidebar-row"),
+    );
+  const open = ["thread-6", "thread-1", "thread-5", "shelf:review", "thread-4", "thread-0"];
+  await expect
+    .poll(() => listed().slice(0, 9))
+    .toEqual(["shelf:asking", "thread-7", "shelf:working", ...open]);
+  await grouped.getByRole("button", { name: /^Asking/ }).click();
+  await expect.poll(() => listed().slice(0, 8)).toEqual(["shelf:asking", "shelf:working", ...open]);
 });

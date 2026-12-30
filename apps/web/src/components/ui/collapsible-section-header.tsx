@@ -18,16 +18,17 @@ export function CollapsibleSectionHeader({
 }: Omit<ComponentProps<"button">, "className" | "style" | "aria-expanded"> & {
   expanded?: boolean | undefined;
   tone?: keyof typeof tones;
-  variant?: "default" | "panel";
+  variant?: "default" | "panel" | "status";
   accessory?: ReactNode;
 }) {
   const className = cn(
-    "flex h-8 w-full items-center gap-2 rounded-md text-left text-xs font-medium",
+    "flex w-full items-center gap-2 rounded-md text-left font-medium",
+    variant === "status" ? "h-9 text-sm" : "h-8 text-xs",
     expanded !== undefined
       ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       : "select-none",
     variant === "panel" ? "ps-2 pe-2.5" : "px-2",
-    tones[tone].label,
+    tones[variant === "status" && tone === "muted" ? "emphasized" : tone].label,
   );
   const content = (
     <>
@@ -41,7 +42,11 @@ export function CollapsibleSectionHeader({
       {expanded !== undefined ? (
         <ChevronDownIcon
           aria-hidden
-          className={cn("size-3 shrink-0 transition-transform", !expanded && "-rotate-90")}
+          className={cn(
+            "shrink-0 transition-transform",
+            variant === "status" ? "size-3.5" : "size-3",
+            !expanded && "-rotate-90",
+          )}
         />
       ) : null}
     </>

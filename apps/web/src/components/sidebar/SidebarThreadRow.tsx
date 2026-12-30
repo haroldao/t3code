@@ -885,6 +885,8 @@ type SidebarThreadRowProps = {
   // "outline" is a row under a thread group.
   variant: "card" | "slim" | "folder" | "folder-multiline" | "outline";
   delegationDepth?: number | undefined;
+  /** Folder rows outside their project's folder lead with its icon. */
+  showProject?: boolean | undefined;
   /** Bit n: the parent line at depth n continues below this row. */
   delegationRails?: number | undefined;
   delegationExpanded?: boolean | undefined;
@@ -1910,7 +1912,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     const nodeCenter = (level: number) => 1.125 + level * 1.25;
     const doneAtNode = inFolderVariant && topStatus?.icon === "done";
     const rootIcon =
-      inFolderVariant && depth === 0 && props.onToggleDelegation && shows("projectIcon")
+      inFolderVariant &&
+      depth === 0 &&
+      (props.showProject || props.onToggleDelegation) &&
+      shows("projectIcon")
         ? projectFavicon
         : null;
     const multiline = variant === "folder-multiline" || outline;

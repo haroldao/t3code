@@ -27,6 +27,10 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ![A checkout review with three sub-chats for keyboard navigation, payment retries, and order confirmation](./.github/readme/nested-chats.png)
 
+Ctrl-click any sub-chat arrow to close every open tree at once. Ctrl-click a closed one to reopen them all.
+
+**Group by status.** Open the menu beside the search field and turn on **Group by status**. The sidebar then lists chats under Asking, Working, Review, and Settled instead of by project.
+
 **Desktop composer.** The input grows as you type. Attach files, dictate, or send from the prompt row. The workspace, branch, model, and permissions stay just below it.
 
 ![A two-line draft above the checkout, branch, model, and permission controls](./.github/readme/composer.png)

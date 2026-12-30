@@ -28,6 +28,7 @@ import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
 import { ADD_PROJECT_SCOPE_ITEM_VALUE, reduceSidebarProjectScopeMenuState } from "../Sidebar.logic";
 import { useVirtualizedCombobox, VirtualizedComboboxList } from "../VirtualizedComboboxList";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
   Combobox,
   ComboboxEmpty,
@@ -76,6 +77,9 @@ export interface SidebarProjectScopeMenuProps {
   readonly primaryEnvironmentId: EnvironmentId | null;
   readonly environmentMachineById: ReadonlyMap<EnvironmentId, EnvironmentMachineKind>;
   readonly keybindings: ResolvedKeybindingsConfig;
+  /** Undefined where the list has no status groups. */
+  readonly groupByStatus: boolean | undefined;
+  readonly onChangeGroupByStatus: (next: boolean) => void;
   readonly onSetProjectScopeKeys: (keys: readonly string[]) => void;
   readonly onToggleProjectScopeKey: (key: string) => void;
   readonly onOpenProjectSettings: (projectGroup: SidebarProjectSnapshot) => void;
@@ -98,6 +102,8 @@ export function SidebarProjectScopeMenu({
   primaryEnvironmentId,
   environmentMachineById,
   keybindings,
+  groupByStatus,
+  onChangeGroupByStatus,
   onSetProjectScopeKeys,
   onToggleProjectScopeKey,
   onOpenProjectSettings,
@@ -481,6 +487,17 @@ export function SidebarProjectScopeMenu({
             );
           }}
         />
+        {groupByStatus === undefined ? null : (
+          <div className="shrink-0 border-t border-border/70 p-1">
+            <label className="flex min-h-8 cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm hover:bg-foreground/[0.09] sm:min-h-7">
+              <Checkbox
+                checked={groupByStatus}
+                onCheckedChange={(checked) => onChangeGroupByStatus(checked)}
+              />
+              <T>Group by status</T>
+            </label>
+          </div>
+        )}
         {showEnvironmentFilter ? (
           <SidebarEnvironmentFilter
             label={environmentLabel}
