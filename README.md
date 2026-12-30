@@ -31,9 +31,9 @@ Ctrl-click any sub-chat arrow to close every open tree at once. Ctrl-click a clo
 
 **Group by status.** Open the menu beside the search field and turn on **Group by status**. The sidebar then lists chats under Asking, Working, Review, and Settled instead of by project.
 
-**Desktop composer.** The input grows as you type. Attach files, dictate, or send from the prompt row. The workspace, branch, model, and permissions stay just below it.
+**Desktop composer.** The input grows as you type. Attach files, dictate, or send from the prompt row. The workspace, branch, and model stay just below it. Permissions are in the model menu.
 
-![A two-line draft above the checkout, branch, model, and permission controls](./.github/readme/composer.png)
+![A two-line draft above the checkout, branch, and model controls](./.github/readme/composer.png)
 
 **Panel tabs.** The active tab fades in as you switch between Files and Browser. When you maximize the panel, the first tab stays clear of the sidebar button.
 
