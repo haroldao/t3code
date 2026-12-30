@@ -23,6 +23,41 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ## What's new in this fork
 
+### Latest changes
+
+<table>
+  <tbody>
+    <tr>
+      <td colspan="2"><strong>Group by status</strong> · Open the menu beside the search field and turn on <strong>Group by status</strong>. Chats are then listed under Asking, Working, Review, and Settled instead of by project.</td>
+    </tr>
+    <tr>
+      <td width="50%" valign="top"><a href="./.github/readme/status-groups.png"><img src="./.github/readme/status-groups.png" alt="Two chats under Asking and one under Working, with their sub-chats open" /></a></td>
+      <td width="50%" valign="top"><a href="./.github/readme/status-groups-review.png"><img src="./.github/readme/status-groups-review.png" alt="Asking and Working are closed, and finished chats are listed under Review and Settled" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Sub-chat trees</strong> · Lines connect each sub-chat to its parent, and a green check on the branch marks finished work. Ctrl-click any open arrow to close every tree at once. Ctrl-click a closed one to reopen them all.</td>
+    </tr>
+    <tr>
+      <td width="50%" valign="top"><a href="./.github/readme/trees-open.png"><img src="./.github/readme/trees-open.png" alt="Sub-chats and their own sub-chats connected by lines, with green checks on two finished tasks" /></a></td>
+      <td width="50%" valign="top"><a href="./.github/readme/trees-closed.png"><img src="./.github/readme/trees-closed.png" alt="The same sidebar after a Ctrl-click, with every tree closed" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Search and filters</strong> · The search field, buttons, and filters share the same squarer corners. The T3 Code wordmark is gone from the title bar, and the back and forward arrows moved to the right.</td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><a href="./.github/readme/sidebar-toolbar.png"><img src="./.github/readme/sidebar-toolbar.png" width="414" alt="The search field with the menu and new thread buttons, above the All, Active, Working, Snoozed, and Settled filters" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Stop and Send</strong> · Both buttons now have squarer corners to match the composer. The permissions button is gone from the row below. Change permissions from the model menu.</td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><a href="./.github/readme/composer-stop.png"><img src="./.github/readme/composer-stop.png" width="760" alt="The composer while an agent works, with a square-cornered red stop button and the model in the row below" /></a></td>
+    </tr>
+  </tbody>
+</table>
+
+### Before and after
+
 <table>
   <thead>
     <tr>
@@ -54,10 +89,6 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
     </tr>
   </tbody>
 </table>
-
-**Close every tree at once.** Ctrl-click any sub-chat arrow to close all open trees. Ctrl-click a closed one to reopen them all.
-
-**Group by status.** Open the menu beside the search field and turn on **Group by status**. The sidebar then lists chats under Asking, Working, Review, and Settled instead of by project.
 
 ### Try the layout
 
