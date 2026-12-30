@@ -28,6 +28,20 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 <table>
   <tbody>
     <tr>
+      <td colspan="2"><strong>Status tabs under the search bar</strong> · Five tabs filter the sidebar, each with a live count. From left to right:
+        <ul>
+          <li><strong>All</strong>: every chat. This tab opens by default.</li>
+          <li><strong>Active</strong>: open chats that are not running.</li>
+          <li><strong>Working</strong>: chats that are running or starting.</li>
+          <li><strong>Snoozed</strong>: chats hidden until later.</li>
+          <li><strong>Settled</strong>: chats you have finished with.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><a href="./.github/readme/sidebar-toolbar.png"><img src="./.github/readme/sidebar-toolbar.png" width="414" alt="The search field with the menu and new thread buttons, above the All, Active, Working, Snoozed, and Settled filters" /></a></td>
+    </tr>
+    <tr>
       <td colspan="2"><strong>Group by status</strong> · Open the menu beside the search field and turn on <strong>Group by status</strong>. Chats are then listed under Asking, Working, Review, and Settled instead of by project.</td>
     </tr>
     <tr>
@@ -42,10 +56,7 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
       <td width="50%" valign="top"><a href="./.github/readme/trees-closed.png"><img src="./.github/readme/trees-closed.png" alt="The same sidebar after a Ctrl-click, with every tree closed" /></a></td>
     </tr>
     <tr>
-      <td colspan="2"><strong>Search and filters</strong> · The search field, buttons, and filters share the same squarer corners. The T3 Code wordmark is gone from the title bar, and the back and forward arrows moved to the right.</td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center"><a href="./.github/readme/sidebar-toolbar.png"><img src="./.github/readme/sidebar-toolbar.png" width="414" alt="The search field with the menu and new thread buttons, above the All, Active, Working, Snoozed, and Settled filters" /></a></td>
+      <td colspan="2"><strong>Title bar and corners</strong> · The T3 Code wordmark is gone, and the back and forward arrows moved to the right. The search field, buttons, and tabs share the same squarer corners.</td>
     </tr>
     <tr>
       <td colspan="2"><strong>Stop and Send</strong> · Both buttons now have squarer corners to match the composer. The permissions button is gone from the row below. Change permissions from the model menu.</td>
@@ -128,7 +139,7 @@ test -f apps/web/dist/index.html &&
 2. Choose **Trust and Use** only if you trust the build. It runs with the desktop app’s permissions and can access your conversations and run commands.
 3. After the window reloads, enable **Settings → Labs → Boring sidebar (group by project)**. Leave **Two-line folder rows** off for compact rows. Open a conversation with subagents to see its nested chats.
 
-The five filters below Search are **All**, **Active**, **Working**, **Snoozed**, and **Settled**. All opens by default. Working includes running and starting chats, even when pinned or grouped. Active shows the remaining open chats. Nested agents stay with their parent and do not add to its count. Hover for a label or use the arrow keys to switch filters. Search covers every status.
+The five tabs below Search are **All**, **Active**, **Working**, **Snoozed**, and **Settled**. All opens by default. Working includes running and starting chats, even when pinned or grouped. Active shows the remaining open chats. Nested agents stay with their parent and do not add to its count. Hover for a label or use the arrow keys to switch filters. Search covers every status.
 
 #### 3. Free up disk space (optional)
 
