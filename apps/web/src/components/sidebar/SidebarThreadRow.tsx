@@ -96,7 +96,7 @@ import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time
 import { parseTimestampDate } from "../../timestampFormat";
 import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { cn } from "~/lib/utils";
+import { cn, isMacPlatform } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import {
@@ -888,7 +888,8 @@ type SidebarThreadRowProps = {
   /** Bit n: the parent line at depth n continues below this row. */
   delegationRails?: number | undefined;
   delegationExpanded?: boolean | undefined;
-  onToggleDelegation?: ((key: string) => void) | undefined;
+  /** `all` gives every nested list the state this one changes to. */
+  onToggleDelegation?: ((key: string, all: boolean) => void) | undefined;
   /** Outline rows: the last row ends the group's connector line. */
   lastInGroup?: boolean | undefined;
   /** The heading of this row's group is being dragged, and the row moves with it. */
@@ -2117,7 +2118,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   }}
                   onClick={(event) => {
                     event.stopPropagation();
-                    props.onToggleDelegation?.(threadKey);
+                    const isMac = isMacPlatform(navigator.platform);
+                    // Ctrl+click on a Mac also asks for the context menu, which handles it below.
+                    if (isMac && event.ctrlKey) return;
+                    props.onToggleDelegation?.(threadKey, isMac ? event.metaKey : event.ctrlKey);
+                  }}
+                  onContextMenu={(event) => {
+                    if (!event.ctrlKey || !isMacPlatform(navigator.platform)) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    props.onToggleDelegation?.(threadKey, true);
                   }}
                 >
                   <ChevronDownIcon

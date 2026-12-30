@@ -589,13 +589,6 @@ function useSidebarThreads(input: {
   const [collapsedDelegations, setCollapsedDelegations] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const toggleDelegation = useStableCallback((key: string) => {
-    setCollapsedDelegations((current) => {
-      const next = new Set(current);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
-  });
   const [settledTail, setSettledTail] = useState({
     scopeKey: projectScopeKey,
     count: THREAD_LIST_SETTLED_INITIAL_COUNT,
@@ -703,15 +696,29 @@ function useSidebarThreads(input: {
     visibleWorkingThreads,
   } = shelves;
   const showActive = showShelves || folderStatus === "active";
+  const tree =
+    folderGroups === null || folderStatus === "snoozed" || folderStatus === "settled"
+      ? null
+      : sidebarFolderTree(
+          activeThreads,
+          routeRowThreadKey,
+          collapsedDelegations,
+          threads.filter(isFolderSubagent).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+        );
+  const toggleDelegation = useStableCallback((key: string, all: boolean) => {
+    setCollapsedDelegations((current) => {
+      const next = new Set(current);
+      const expand = current.has(key);
+      for (const parentKey of all && tree !== null ? tree.parentKeys : [key]) {
+        if (expand) next.delete(parentKey);
+        else next.add(parentKey);
+      }
+      return next;
+    });
+  });
   const projectFolders = (() => {
     if (folderGroups === null) return null;
-    if (folderStatus === "snoozed" || folderStatus === "settled") return [];
-    const tree = sidebarFolderTree(
-      activeThreads,
-      routeRowThreadKey,
-      collapsedDelegations,
-      threads.filter(isFolderSubagent).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
-    );
+    if (tree === null) return [];
     return groupSidebarThreadsByProject(
       folderGroups,
       tree.roots,
