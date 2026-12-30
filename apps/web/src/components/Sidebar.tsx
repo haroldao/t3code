@@ -4209,6 +4209,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           thread={thread}
                           variant={rowVariant}
                           delegationDepth={branch?.depth}
+                          delegationRails={branch?.rails}
                           delegationExpanded={branch?.expanded}
                           onToggleDelegation={
                             branch?.expanded === undefined ? undefined : toggleDelegation

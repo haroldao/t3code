@@ -1220,6 +1220,8 @@ export interface SidebarFolderRow {
   readonly parentKey: string | null;
   readonly depth: number;
   readonly last: boolean;
+  /** Bit n is set when the parent line at depth n runs on past this row to a later sibling. */
+  readonly rails: number;
   readonly expanded: boolean | undefined;
 }
 
@@ -1286,7 +1288,7 @@ export function sidebarFolderTree<T extends FolderThread>(
     const visible: T[] = [];
     const hiddenThreads: T[] = [];
     let canShowLess = false;
-    function append(thread: T, depth: number, last: boolean, hidden: boolean) {
+    function append(thread: T, depth: number, last: boolean, hidden: boolean, rails: number) {
       const key = keyOf(thread);
       const tasks = children.get(key);
       const expanded = tasks ? !collapsedKeys.has(key) : undefined;
@@ -1299,24 +1301,25 @@ export function sidebarFolderTree<T extends FolderThread>(
       } else {
         visible.push(thread);
         if (depth > 0 || tasks) {
-          rows.set(key, { parentKey: parents.get(key) ?? null, depth, last, expanded });
+          rows.set(key, { parentKey: parents.get(key) ?? null, depth, last, rails, expanded });
         }
       }
       if (!tasks) return;
+      const taskRails = depth === 0 || last ? rails : rails | (1 << (depth - 1));
       for (const task of tasks) {
         if (previewCount > 0 && !expanded && !routePath.has(keyOf(task))) continue;
-        append(task, depth + 1, !expanded || task === tasks.at(-1), hidden);
+        append(task, depth + 1, !expanded || task === tasks.at(-1), hidden, taskRails);
       }
     }
     for (const [index, root] of rootsInFolder.entries()) {
       // Preview whole conversations. A selected child keeps its path through a folded branch.
       const overflow = index >= previewCount && !routePath.has(keyOf(root));
       if (showAll && overflow) canShowLess = true;
-      append(root, 0, true, overflow && !showAll);
+      append(root, 0, true, overflow && !showAll, 0);
     }
     return { threads: visible, rows, hiddenThreads, canShowLess };
   }
-  return { roots, list };
+  return { roots, list, parentKeys: [...children.keys()] };
 }
 
 export type SidebarTopStatusKind =
