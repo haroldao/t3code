@@ -70,7 +70,7 @@ export function SidebarThreadHeader({
         className={cn(
           "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70",
           grouped &&
-            "rounded-full bg-sidebar-foreground/10 px-3 ring-1 ring-inset ring-sidebar-foreground/10",
+            "h-9 rounded-lg bg-sidebar-foreground/5 px-2.5 ring-1 ring-inset ring-sidebar-foreground/10",
         )}
       >
         <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
@@ -103,7 +103,7 @@ export function SidebarThreadHeader({
       <div
         className={cn(
           "flex shrink-0 items-center",
-          grouped && "h-8 rounded-full bg-sidebar-foreground/10 px-1",
+          grouped && "gap-1 *:size-9 *:rounded-lg *:bg-sidebar-foreground/10",
         )}
       >
         {hasProjects ? projectScope : null}
