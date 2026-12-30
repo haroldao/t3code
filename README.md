@@ -23,29 +23,100 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ## What's new in this fork
 
-**Nested chats.** Expand a conversation in the project sidebar to see the work it delegated. Open any sub-chat to review its progress, or collapse the group to make room for other threads.
+<table>
+  <thead>
+    <tr>
+      <th width="50%">Before</th>
+      <th width="50%">After</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="2"><strong>Project sidebar</strong> · Expand a conversation to open its sub-chats, drawn as a tree with a check on finished work.</td>
+    </tr>
+    <tr>
+      <td><a href="./.github/readme/sidebar-before.png"><img src="./.github/readme/sidebar-before.png" alt="The checkout review appears as a single row in the Storefront project" /></a></td>
+      <td><a href="./.github/readme/sidebar-after.png"><img src="./.github/readme/sidebar-after.png" alt="Sub-chats branch from two expanded conversations, with a green check on each finished task" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Desktop composer</strong> · Attach, dictate, and send beside the prompt. The branch and model stay visible below, and permissions are in the model menu.</td>
+    </tr>
+    <tr>
+      <td><a href="./.github/readme/composer-before.png"><img src="./.github/readme/composer-before.png" alt="A two-line draft with attachment, model, voice, and send controls along the bottom" /></a></td>
+      <td><a href="./.github/readme/composer.png"><img src="./.github/readme/composer.png" alt="The same draft with actions beside the text and a separate row for workspace and model settings" /></a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Panel tabs</strong> · On narrow screens, the first tab now sits beside the sidebar button.</td>
+    </tr>
+    <tr>
+      <td><a href="./.github/readme/panel-tabs-before.png"><img src="./.github/readme/panel-tabs-before.png" alt="The sidebar button overlaps the Files icon in the maximized panel" /></a></td>
+      <td><a href="./.github/readme/panel-tabs.png"><img src="./.github/readme/panel-tabs.png" alt="The Files and Browser tabs sit to the right of the sidebar button" /></a></td>
+    </tr>
+  </tbody>
+</table>
 
-![A checkout review with three sub-chats for keyboard navigation, payment retries, and order confirmation](./.github/readme/nested-chats.png)
-
-Ctrl-click any sub-chat arrow to close every open tree at once. Ctrl-click a closed one to reopen them all.
+**Close every tree at once.** Ctrl-click any sub-chat arrow to close all open trees. Ctrl-click a closed one to reopen them all.
 
 **Group by status.** Open the menu beside the search field and turn on **Group by status**. The sidebar then lists chats under Asking, Working, Review, and Settled instead of by project.
 
-**Desktop composer.** The input grows as you type. Attach files, dictate, or send from the prompt row. The workspace, branch, and model stay just below it. Permissions are in the model menu.
-
-![A two-line draft above the checkout, branch, and model controls](./.github/readme/composer.png)
-
-**Panel tabs.** The active tab fades in as you switch between Files and Browser. When you maximize the panel, the first tab stays clear of the sidebar button.
-
-![The Browser tab selected beside Files, with the address bar below](./.github/readme/panel-tabs.png)
-
 ### Try the layout
 
-1. [Build this fork as a custom frontend](./docs/user/custom-frontends.md#run-your-own-fork) for T3 Code v0.1.18.
-2. Save any unsent work. In the desktop app, open **View → Use Custom Frontend…**, select your `apps/web/dist` folder, and choose **Trust and Use** if you trust the build.
-3. In **Settings → Labs**, enable **Boring sidebar (group by project)**. Leave **Two-line folder rows** off for the compact rows shown above.
+The [desktop app](#desktop-app) can load this layout from a standalone folder. Once it works, you can remove the source checkout. The screenshots use sample conversations and a custom dark theme. The layout keeps your current theme and icons.
 
-The screenshots use sample conversations and a custom dark theme. The layout keeps your current theme and icons. To switch back, choose **View → Restore Bundled Frontend**.
+#### 1. Build the frontend
+
+Install Git and [Vite+](./docs/operations/00_development.md#first-checkout). On macOS or Linux, start in the directory where you want to keep the source.
+
+```sh
+git clone --filter=blob:none https://github.com/haroldao/t3code.git t3code-layout
+cd t3code-layout
+```
+
+Check **About T3 Code** before building. For **v0.1.18**, run `git switch --detach b837d9324e05885fdebbf2bd4d85469a6def8370` to reproduce the [tested layout](https://github.com/haroldao/t3code/commit/b837d9324e05885fdebbf2bd4d85469a6def8370). For **v0.1.17**, use the [previous layout](https://github.com/haroldao/t3code/commit/9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc) instead: `git switch --detach 9e98fd012c7fbcbe7161926ae3fe1361c1bda9cc`. For other versions, [check compatibility](./docs/user/custom-frontends.md#keep-your-fork-up-to-date) before using the latest code.
+
+```sh
+vp i
+(cd apps/web && vp build)
+```
+
+#### 2. Install a standalone copy
+
+From the checkout root, copy the entire build, including hidden files. The commands print the full path only after the copy matches the build. If the destination already exists, choose a fresh folder name in the first line.
+
+```sh
+target="$HOME/.t3/custom-frontend"
+test -f apps/web/dist/index.html &&
+  mkdir -p "$HOME/.t3" &&
+  mkdir "$target" &&
+  cp -R apps/web/dist/. "$target/" &&
+  diff -qr apps/web/dist "$target" &&
+  printf '%s\n' "$target"
+```
+
+1. Save unsent work. In T3 Code, open **View → Use Custom Frontend…** and paste the printed path.
+2. Choose **Trust and Use** only if you trust the build. It runs with the desktop app’s permissions and can access your conversations and run commands.
+3. After the window reloads, enable **Settings → Labs → Boring sidebar (group by project)**. Leave **Two-line folder rows** off for compact rows. Open a conversation with subagents to see its nested chats.
+
+The five filters below Search are **All**, **Active**, **Working**, **Snoozed**, and **Settled**. All opens by default. Working includes running and starting chats, even when pinned or grouped. Active shows the remaining open chats. Nested agents stay with their parent and do not add to its count. Hover for a label or use the arrow keys to switch filters. Search covers every status.
+
+#### 3. Free up disk space (optional)
+
+Move the `t3code-layout` checkout aside, then reopen T3 Code. Check that the new composer still appears and that **View → Use Custom Frontend…** shows the standalone path. If you have saved any local work elsewhere, you can now delete the checkout. **Keep the standalone folder** and leave `~/.t3/userdata` alone.
+
+#### 4. Customize, update, or switch back
+
+Edit the source files below. The generated files in `assets/` get new names when you rebuild.
+
+| Area                      | Source                                                                                                                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar filters           | [Status buttons](./apps/web/src/components/sidebar/SidebarStatusFilters.tsx), [search bar](./apps/web/src/components/sidebar/SidebarThreadHeader.tsx)                                    |
+| Nested chats              | [Thread grouping](./apps/web/src/components/Sidebar.logic.ts), [sidebar](./apps/web/src/components/Sidebar.tsx), [thread rows](./apps/web/src/components/sidebar/SidebarThreadRow.tsx)   |
+| Bottom input              | [Composer](./apps/web/src/components/chat/ChatComposer.tsx), [surface](./apps/web/src/components/chat/ComposerSurface.tsx), [workspace controls](./apps/web/src/components/ChatView.tsx) |
+| Panel tabs and animations | [Tabs](./apps/web/src/components/RightPanelTabs.tsx), [styles](./apps/web/src/index.css)                                                                                                 |
+
+To customize a pinned revision, create a branch with `git switch -c my-layout` before editing. To get the latest fork in a clean checkout, run `git switch main` and `git pull --ff-only`. If you removed the checkout, clone it again. Check desktop compatibility, repeat the build, and install to a fresh folder. Keep the previous build until you verify the new one.
+
+To roll back, select the previous folder in **View → Use Custom Frontend…**. To return to the stock interface, choose **View → Restore Bundled Frontend**.
 
 ## What you get
 
